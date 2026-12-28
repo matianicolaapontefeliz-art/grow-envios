@@ -1,0 +1,60 @@
+ropa-1|Vestido camisero de hojas|1890|740|Talla|S,M,L,XL|18|30|Viscosa ligera, con botones al frente y bolsillos escondidos.
+ropa-2|Leggings de tiro alto|990|340|Talla|S,M,L,XL|18|30|Tela elástica que no se transparenta. Sirven para entrenar o para un día cómodo.
+ropa-3|Gorra lisa azul marino|650|210|Ajuste|Correa de tela,Broche de metal:50|15|27|Algodón lavado y visera curva, sin letras ni dibujos.
+ropa-4|Bufanda larga con flecos|780|260|Largo|180 cm,200 cm:90|18|30|Tejido suave en gris topo. También funciona como chal para el aire frío del avión.
+ropa-5|Sombrero tejido con lazo|1150|430|Talla|56 cm,58 cm|20|34|Ala corta y lazo negro. Se dobla para guardarlo en el bolso.
+ropa-6|Medias de lana jaspeadas|520|170|Paquete|1 par,3 pares:780|15|27|Gruesas, con talón reforzado y franja roja arriba.
+calzado-1|Tenis tejidos sin cordones|2150|860|Talla|37,38,39,40,41,42|20|34|Se ponen sin agacharse. Suela liviana y tejido que respira.
+calzado-2|Tenis de lona rosados|1690|620|Talla|36,37,38,39,40|20|34|Lona suave, puntera blanca y suela plana.
+calzado-3|Sandalias de tiras finas|1390|510|Talla|36,37,38,39,40|20|34|Tiras color miel y tacón bajito. Van bien con todo.
+calzado-4|Botas marrones con cordones|3950|1720|Talla|40,41,42,43,44|24|38|Acabado brillante y lengüeta para calzarlas fácil.
+calzado-5|Bolso grande de pajaritos|2250|890|Tamaño|Mediano,Grande:350|20|34|Color arena con pájaros blancos. Cabe una laptop de 13 pulgadas.
+calzado-6|Mochila de tres bolsillos|1980|760|Capacidad|22 litros,30 litros:400|20|34|Malla a los lados para la botella y tirantes acolchados.
+hogar-1|Cojín de terciopelo azul|890|310|Tamaño|45 × 45 cm,50 × 50 cm:150|18|32|Incluye funda y relleno. La funda tiene cierre y se lava aparte.
+hogar-2|Lámpara de mesa celeste|2890|1190|Bombillo|Sin bombillo,Con bombillo LED:220|24|38|Base de cerámica redonda y pantalla blanca que suaviza la luz.
+hogar-3|Jarrón pintado a rombos|1290|470|Alto|22 cm,30 cm:450|24|38|Cerámica blanca con trazos dorados. Se ve bien con flores o solo.
+hogar-4|Espejo redondo con correa|2350|930|Diámetro|40 cm,55 cm:850|24|38|Marco oscuro y correa para colgarlo de un solo clavo.
+hogar-5|Maceta con patas de madera|1180|420|Tamaño|Pequeña,Mediana:380|22|36|Cerámica en tonos verde agua sobre tres patas de madera clara.
+hogar-6|Butaca naranja de madera|12900|6400|Acabado|Madera oscura,Madera clara|30|45|Asiento ancho, brazos de madera y tela gruesa. Llega con instrucciones para armar.
+cocina-1|Sartén antiadherente|1450|540|Tamaño|24 cm,30 cm:350|18|32|Mango azul que no se calienta y asa extra para levantarla llena.
+cocina-2|Olla de hierro rosada|4850|2150|Capacidad|4 litros,6 litros:1200|28|42|Hierro esmaltado: guarda el calor y pasa de la estufa al horno.
+cocina-3|Vajilla gris de cerámica|1990|780|Juego|1 persona,2 personas:1700|26|40|Plato grande, plato mediano y tazón, con borde café hecho a mano.
+cocina-4|Cubiertos de acero|1250|430|Juego|4 personas,6 personas:550|18|32|Cuchillo, tenedor, cuchara y cucharita de líneas sencillas.
+cocina-5|Envases de vidrio con tapa|1590|610|Paquete|3 envases,6 envases:1350|24|38|Tapa con cuatro broches. Van a la nevera, y al microondas sin la tapa.
+cocina-6|Tazas de vidrio|850|290|Paquete|2 tazas,4 tazas:700|24|38|Vidrio transparente con asa cómoda, para café o té.
+tecnologia-1|Audífonos plegables celestes|1850|690|Conexión|Con cable,Inalámbricos:900|18|30|Almohadillas suaves y diadema ajustable. Se doblan para el viaje.
+tecnologia-2|Bocina redonda para la ducha|1490|560|Resistencia|Salpicaduras,Bajo el agua:450|18|30|Gancho para colgarla y botones grandes que se encuentran con los ojos cerrados.
+tecnologia-3|Cargador inalámbrico plano|1090|380|Potencia|10 W,15 W:300|18|30|Deja el teléfono encima y listo. El adaptador de pared se vende aparte.
+tecnologia-4|Adaptador USB con red|1290|460|Entrada|USB-A,USB-C:150|18|30|Suma tres puertos USB y una entrada de cable de internet.
+tecnologia-5|Soporte de teléfono para carro|980|330|Base|Ventosa,Rejilla de aire|16|28|Brazo que se alarga y pinza que se abre con una mano.
+tecnologia-6|Trípode de bolsillo|720|230|Incluye|Solo trípode,Con pinza de teléfono:220|16|28|Patas que se estiran. Para fotos en grupo sin que falte nadie.
+mascotas-1|Casita acolchada para gatos|1990|790|Tamaño|Mediana,Grande:500|22|36|Forma de tienda, con cojín suelto que se puede lavar.
+mascotas-2|Rascador con camita|2450|1020|Alto|50 cm,70 cm:600|24|38|Poste de sisal y nido arriba para dormir mirando todo.
+mascotas-3|Plato para comer despacio|690|220|Tamaño|Pequeño,Grande:200|18|30|Las formas de adentro hacen que tu perro mastique con más calma.
+mascotas-4|Transportadora con ruedas|4650|1980|Peso máximo|8 kg,12 kg:700|26|40|Ventanas de malla, asa que se alarga y ruedas para el aeropuerto.
+mascotas-5|Juguetes para morder|590|190|Paquete|2 piezas,4 piezas:450|16|28|Un aro y una pesa de goma con puntas blandas.
+mascotas-6|Torre para gatos|5900|2700|Color|Gris|30|45|Cueva abajo, dos pisos y postes para afilar las uñas.
+deportes-1|Colchoneta de flores|1190|410|Grosor|4 mm,6 mm:250|20|34|Superficie que agarra y se enrolla fácil. Para yoga o estirarte.
+deportes-2|Par de mancuernas azules|1350|520|Peso|2 × 4 lb,2 × 8 lb:650|26|40|Forradas para no resbalar ni rayar el piso.
+deportes-3|Rodillo para masajes|990|340|Largo|30 cm,45 cm:300|20|34|Espuma firme para aflojar piernas y espalda después de entrenar.
+deportes-4|Cuerda de saltar con cuentas|480|140|Largo|2.5 m,3 m:60|15|27|Las cuentas le dan peso y mantienen el ritmo.
+deportes-5|Carpa familiar naranja|7900|3600|Capacidad|4 personas,8 personas:3200|30|45|Ventanas con malla y techo contra la lluvia. Viene con bolso.
+deportes-6|Conos de entrenamiento|850|280|Paquete|20 conos,40 conos:600|18|32|Flexibles y apilables, con soporte y bolsa para llevarlos.
+juguetes-1|Dinosaurio de peluche|1290|470|Tamaño|35 cm,50 cm:650|20|34|Suave por fuera, firme en las patas para que se sostenga de pie.
+juguetes-2|Hipopótamo de peluche|1150|420|Tamaño|25 cm,40 cm:550|20|34|Pelo gris muy suave y barriga para abrazar.
+juguetes-3|Pingüino de peluche|990|350|Tamaño|25 cm,40 cm:500|20|34|Redondito y con patas amarillas. Sirve de almohada.
+juguetes-4|Camiones de madera|1890|720|Juego|3 camiones,6 camiones:1500|24|38|Piezas gruesas y ruedas que giran. Para mayores de 3 años.
+juguetes-5|Panal de abejitas|1350|510|Idioma de la guía|Español,Español e inglés|24|38|Se colocan las abejas con la pinza y se aprenden los colores. Para mayores de 3 años.
+juguetes-6|Instrumentos de madera|2650|1080|Juego|3 piezas,6 piezas:1900|26|40|Xilófono, tambor, maracas y más ruido del bueno. Para mayores de 3 años.
+belleza-1|Brochas para ojos|890|290|Juego|6 brochas,12 brochas:450|16|28|Distintas formas para difuminar, delinear y detallar.
+belleza-2|Estuche brillante arcoíris|620|190|Tamaño|Mediano,Grande:180|16|28|Cierre firme y forro liso que se limpia con un paño.
+belleza-3|Peines color carey|480|140|Juego|1 peine,3 peines:420|15|27|Dientes pulidos para no halar el pelo.
+belleza-4|Organizador transparente|1190|420|Tamaño|7 tubos,9 tubos:300|22|36|Tubos de distintos altos para brochas, lápices y algodones.
+belleza-5|Joyero de tres gavetas|2950|1210|Color|Negro|26|40|Forro claro, separadores y tiradores de metal.
+belleza-6|Velas en vaso de vidrio|790|260|Paquete|4 velas,8 velas:620|22|36|Cera blanca sin aroma, para mesa o baño.
+herramientas-1|Estuche de precisión|1150|400|Juego|12 puntas,24 puntas:450|18|32|Para lentes, relojes y teléfonos. Todo cabe en un estuche con cierre.
+herramientas-2|Maletín de brocas y puntas|3450|1490|Juego|75 piezas,100 piezas:900|24|38|Brocas para madera, metal y pared, ordenadas por tamaño.
+herramientas-3|Pinzas largas|1290|470|Juego|1 pinza recta,3 pinzas:1100|22|36|Llegan a donde no cabe la mano. Mangos con goma.
+herramientas-4|Martillo de uña|950|350|Peso|12 oz,16 oz:150|20|34|Cabeza de acero y mango que no resbala.
+herramientas-5|Brocas para metal|1490|570|Juego|13 brocas,21 brocas:700|22|36|En caja con bisagra que marca el tamaño de cada una.
+herramientas-6|Par de caballetes|3890|1750|Altura|Fija,Ajustable:900|30|45|Se doblan para guardarlos y tienen ganchos para los cables.

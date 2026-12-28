@@ -1,0 +1,60 @@
+ropa-1|350||Leaf print shirt dress|Light viscose with front buttons and hidden pockets.|Size|S,M,L,XL
+ropa-2|250||High-waist leggings|Stretch fabric that stays opaque. For training or a comfy day.|Size|S,M,L,XL
+ropa-3|150||Plain navy cap|Washed cotton with a curved brim, no lettering.|Fit|Fabric strap,Metal buckle
+ropa-4|250||Long fringed scarf|Soft taupe knit. Also works as a wrap on cold flights.|Length|180 cm,200 cm
+ropa-5|200||Woven hat with bow|Short brim and black bow. Folds into your bag.|Size|56 cm,58 cm
+ropa-6|120||Marled wool socks|Thick, with reinforced heel and a red stripe on top.|Pack|1 pair,3 pairs
+calzado-1|700||Knit slip-on sneakers|Put them on without bending. Light sole, breathable knit.|Size|37,38,39,40,41,42
+calzado-2|700||Pink canvas sneakers|Soft canvas, white toe cap and flat sole.|Size|36,37,38,39,40
+calzado-3|400||Strappy sandals|Honey-colored straps with a low heel.|Size|36,37,38,39,40
+calzado-4|1200||Brown lace-up boots|Polished finish with a pull tab.|Size|40,41,42,43,44
+calzado-5|600||Large bird print tote|Sand color with white birds. Fits a 13-inch laptop.|Size|Medium,Large
+calzado-6|800||Three-pocket backpack|Mesh bottle pockets and padded straps.|Capacity|22 liters,30 liters
+hogar-1|700||Blue velvet cushion|Cover and filling included. Zipped cover washes separately.|Size|45 × 45 cm,50 × 50 cm
+hogar-2|2200|electrico|Sky blue table lamp|Round ceramic base and white shade that softens the light.|Bulb|No bulb,With LED bulb
+hogar-3|1100||Diamond-painted vase|White ceramic with golden strokes.|Height|22 cm,30 cm
+hogar-4|1800||Round mirror with strap|Dark frame and a strap that hangs from a single nail.|Diameter|40 cm,55 cm
+hogar-5|1300||Planter with wooden legs|Sea green ceramic on three light wood legs.|Size|Small,Medium
+hogar-6|9500||Orange wood armchair|Wide seat, wooden arms and heavy fabric. Comes with instructions.|Finish|Dark wood,Light wood
+cocina-1|900||Non-stick frying pan|Stay-cool blue handle plus a helper handle.|Size|24 cm,30 cm
+cocina-2|4800||Pink cast iron pot|Enameled iron that holds heat, stove to oven.|Capacity|4 liters,6 liters
+cocina-3|2400||Gray ceramic dinner set|Dinner plate, side plate and bowl with a handmade brown rim.|Set|1 person,2 people
+cocina-4|900||Steel cutlery|Knife, fork, spoon and teaspoon with clean lines.|Set|4 people,6 people
+cocina-5|1500||Glass containers with lids|Four-clip lid. Fridge and microwave safe without the lid.|Pack|3 containers,6 containers
+cocina-6|600||Glass mugs|Clear glass with a comfortable handle.|Pack|2 mugs,4 mugs
+tecnologia-1|350|electrico|Folding sky blue headphones|Soft pads and adjustable headband. Folds away.|Connection|Wired,Wireless
+tecnologia-2|300|electrico,radio|Round shower speaker|Hanging hook and easy buttons.|Resistance|Splashes,Under water
+tecnologia-3|200|electrico|Flat wireless charger|Just set your phone down. Wall adapter sold separately.|Power|10 W,15 W
+tecnologia-4|100|electrico|USB hub with network port|Adds three USB ports and an ethernet port.|Plug|USB-A,USB-C
+tecnologia-5|250||Car phone holder|Extending arm and one-hand clamp.|Base|Suction cup,Air vent
+tecnologia-6|200||Pocket tripod|Extending legs for group photos.|Includes|Tripod only,With phone clamp
+mascotas-1|900||Padded cat house|Tent shape with a removable washable cushion.|Size|Medium,Large
+mascotas-2|3500||Scratching post with bed|Sisal post with a nest on top.|Height|50 cm,70 cm
+mascotas-3|300||Slow feeder bowl|The shapes inside help your dog chew calmly.|Size|Small,Large
+mascotas-4|3200||Rolling pet carrier|Mesh windows, extending handle and wheels.|Max weight|8 kg,12 kg
+mascotas-5|250||Chew toys|A ring and a rubber dumbbell with soft nubs.|Pack|2 pieces,4 pieces
+mascotas-6|8000||Cat tower|Cave below, two levels and posts for claws.|Color|Gray
+deportes-1|900||Floral exercise mat|Good grip, rolls up easily.|Thickness|4 mm,6 mm
+deportes-2|3800||Blue dumbbell pair|Coated so they do not slip or scratch floors.|Weight|2 × 4 lb,2 × 8 lb
+deportes-3|400||Massage roller|Firm foam to loosen legs and back.|Length|30 cm,45 cm
+deportes-4|200||Beaded jump rope|The beads add weight and keep the rhythm.|Length|2.5 m,3 m
+deportes-5|7000||Orange family tent|Mesh windows and rain fly. Comes with a bag.|Capacity|4 people,8 people
+deportes-6|800||Training cones|Flexible, stackable, with holder and bag.|Pack|20 cones,40 cones
+juguetes-1|500|juguete|Plush dinosaur|Soft outside with firm legs so it stands.|Size|35 cm,50 cm
+juguetes-2|450|juguete|Plush hippo|Very soft gray fur and a huggable belly.|Size|25 cm,40 cm
+juguetes-3|400|juguete|Plush penguin|Round with yellow feet. Works as a pillow.|Size|25 cm,40 cm
+juguetes-4|900|juguete|Wooden trucks|Chunky pieces and rolling wheels. Ages 3 and up.|Set|3 trucks,6 trucks
+juguetes-5|600|juguete|Little bee hive|Place the bees with tongs and learn colors.|Guide language|Spanish,Spanish and English
+juguetes-6|1400|juguete|Wooden instruments|Xylophone, drum, maracas and more. Ages 3 and up.|Set|3 pieces,6 pieces
+belleza-1|150||Eye makeup brushes|Different shapes to blend, line and detail.|Set|6 brushes,12 brushes
+belleza-2|150||Rainbow sparkle pouch|Sturdy zip and wipe-clean lining.|Size|Medium,Large
+belleza-3|120||Tortoiseshell combs|Polished teeth that do not pull hair.|Set|1 comb,3 combs
+belleza-4|700||Clear organizer|Tubes of different heights for brushes and pencils.|Size|7 tubes,9 tubes
+belleza-5|1600||Three-drawer jewelry box|Light lining, dividers and metal pulls.|Color|Black
+belleza-6|900||Candles in glass|Unscented white wax for table or bath.|Pack|4 candles,8 candles
+herramientas-1|400||Precision tool kit|For glasses, watches and phones.|Set|12 bits,24 bits
+herramientas-2|2500||Drill and bit case|Bits for wood, metal and wall, sorted by size.|Set|75 pieces,100 pieces
+herramientas-3|600||Long pliers|Reach where your hand cannot. Rubber grips.|Set|1 straight plier,3 pliers
+herramientas-4|700||Claw hammer|Steel head and non-slip handle.|Weight|12 oz,16 oz
+herramientas-5|700||Metal drill bits|Hinged case marked with each size.|Set|13 bits,21 bits
+herramientas-6|7000||Pair of sawhorses|Fold for storage, with cable hooks.|Height|Fixed,Adjustable

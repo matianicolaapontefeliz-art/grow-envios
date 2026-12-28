@@ -1,0 +1,11 @@
+{
+  "name": "grow-envios", "version": "1.0.0", "private": true, "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "iniciar": "node src/servidor.js",
+    "clave": "node src/servidor.js --clave",
+    "respaldo": "node src/respaldos.js",
+    "simular": "node herramientas/simular30.js",
+    "pruebas": "node --test pruebas/*.test.js"
+  }
+}
