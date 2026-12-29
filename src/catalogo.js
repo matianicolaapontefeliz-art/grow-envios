@@ -1,13 +1,8 @@
 // Catálogo propio. Las existencias y costos son una COPIA de lo que dice cada proveedor;
 // se vuelve a preguntar en vivo justo antes de mandarle el pedido.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { RAIZ } from './config.js';
-
 export const CATEGORIAS = { ropa: ['Ropa', 'Clothing'], calzado: ['Calzado y bolsos', 'Shoes & bags'], hogar: ['Hogar', 'Home'], cocina: ['Cocina', 'Kitchen'], tecnologia: ['Tecnología', 'Tech'], mascotas: ['Mascotas', 'Pets'], deportes: ['Deportes', 'Sports'], juguetes: ['Juguetes', 'Toys'], belleza: ['Belleza', 'Beauty'], herramientas: ['Herramientas', 'Tools'] };
-const leer = f => readFileSync(join(RAIZ, 'datos', f), 'utf8').trim().split(/\r?\n/).map(l => l.split('|'));
-
-export function crearCatalogo(b, prov) {
+export function crearCatalogo(b, prov, cfg) {
+  const leer = f => cfg.plataforma.leerDatos(f).trim().split(/\r?\n/).map(l => l.split('|'));
   if (!b.uno('SELECT 1 x FROM productos')) b.trato(() => {
     const en = Object.fromEntries(leer('ingles.txt').map(x => [x[0], x]));
     leer('productos.txt').forEach(([id, nombre, , costo, eje, valores, , , texto], i) => {
@@ -27,7 +22,7 @@ export function crearCatalogo(b, prov) {
       let bien = 0;
       for (const p of prov.activos()) {
         const filas = b.todos('SELECT sku FROM enlaces WHERE proveedor=?', p.id);
-        try { const o = await prov.llamar(p.id, 'ofertas', filas.map(f => f.sku)); b.trato(() => { for (const f of filas) b.hacer('UPDATE enlaces SET costo=?,existencia=? WHERE proveedor=? AND sku=?', o[f.sku]?.costo ?? 0, o[f.sku]?.existencia ?? 0, p.id, f.sku); }); bien++; } catch { /* queda anotado en la salud del proveedor */ }
+        try { const o = await prov.llamar(p.id, 'ofertas', filas.map(f => f.sku)); b.trato(() => { for (const f of filas) { const c = o[f.sku]?.costo ?? 0, e = o[f.sku]?.existencia ?? 0; b.hacer('UPDATE enlaces SET costo=?,existencia=? WHERE proveedor=? AND sku=? AND (costo!=? OR existencia!=?)', c, e, p.id, f.sku, c, e); }; }); bien++; } catch { /* queda anotado en la salud del proveedor */ }
       }
       return bien;
     },

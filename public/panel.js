@@ -91,7 +91,8 @@ const V = {
       datos.avisos.map(a => plegable(h('span.resumen-pedido', h('span', a.asunto), h('small', cuando(a.cuando))), {}, h('p.gris', `Para: ${a.para || '(cuenta borrada)'}`), h('div', a.cuerpo.split('\n').map(l => h('p', l)))))];
   },
   registro() {
-    return [h('h2', 'Copias de seguridad'), h('div.tarjeta', h('p', datos.respaldos.length ? datos.respaldos.join(', ') : 'Sin copias todavía'), btn('Hacer copia ahora', () => hacer('respaldo', {}), 'principal')),
+    return [h('h2', 'Copias de seguridad'), datos.respaldosNube ? h('div.tarjeta', h('p', 'Cloudflare guarda solo el historial de la base de los últimos 30 días.'))
+        : h('div.tarjeta', h('p', datos.respaldos.length ? datos.respaldos.join(', ') : 'Sin copias todavía'), btn('Hacer copia ahora', () => hacer('respaldo', {}), 'principal')),
       h('h2', 'Registro de cambios'), h('p' + (datos.registroSano ? '.gris' : '.mal-texto'), datos.registroSano ? 'Sin alteraciones detectadas.' : '¡ATENCIÓN! Alguien modificó el registro.'), tabla(['Cuándo', 'Quién', 'Qué', 'Detalle'], datos.registro.map(r => [cuando(r.cuando), r.quien, r.accion, r.detalle]))];
   },
 };

@@ -1,6 +1,6 @@
 # GROW Envíos: avance
 
-Última actualización: 28 de diciembre de 2026. **Modo demo. Sin publicar.**
+Última actualización: 28 de diciembre de 2026. **Modo demo. Publicada en internet (no cobra ni envía).**
 
 ## Hecho
 - [x] Recorrido: compra > pago confirmado > proveedor > pedido > seguimiento > aviso > entrega o devolución.
@@ -16,6 +16,7 @@
 - [x] Logo de Marco puesto en la app y en los iconos.
 - [x] 60 fotos nuevas con licencia libre (CC BY 4.0, con crédito).
 - [x] Primera pantalla por debajo de 2.5 s en celular simulado (el servidor ahora comprime lo público).
+- [x] Publicada en modo demo: https://grow-envios.whatsapp-servidor.workers.dev (Cloudflare gratis, rama `nube`).
 
 ## Pendiente
 - [ ] Cambiar las fotos de muestra por las del proveedor real antes de vender.

@@ -1,8 +1,6 @@
 import { createServer } from 'node:http';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { brotliCompressSync, gzipSync } from 'node:zlib';
-import { join, extname, relative } from 'node:path';
-import { RAIZ } from './config.js';
+import { extname } from 'node:path';
 import { crearNucleo } from './nucleo.js';
 import { azar, huella, hashClave, claveCorrecta, secretoTotp, verificarTotp } from './cripto.js';
 import { Fallo, texto, entero } from './fallo.js';
@@ -15,9 +13,11 @@ const PAGINAS = /^\/(|buscar|favoritos|carrito|pagar|pasarela\/demo_[\w-]+|entra
 
 export function crearApp(cfg) {
   const n = crearNucleo(cfg), { b, cripto, pedidos, paises, precios, catalogo, prov, registrar, pagos } = n;
-  const archivos = new Map(), pub = join(RAIZ, 'public'); // lista cerrada: nada fuera de /public se puede pedir
-  (function leer(d) { for (const f of readdirSync(d)) { const r = join(d, f); if (statSync(r).isDirectory()) leer(r); else { const c = readFileSync(r); const tipo = TIPOS[extname(f)] || 'application/octet-stream', texto_ = /text|javascript|json|svg|manifest/.test(tipo); // fotos y letras ya vienen comprimidas
-    archivos.set('/' + relative(pub, r).replaceAll('\\', '/'), { c, tipo, etag: '"' + huella(c).slice(0, 20) + '"', ...(texto_ ? { br: brotliCompressSync(c), gzip: gzipSync(c) } : {}) }); } } })(pub);
+  const archivos = new Map();
+  for (const [ruta, c] of cfg.plataforma.leerPublicos()) {
+    const tipo = TIPOS[extname(ruta)] || 'application/octet-stream', texto_ = /text|javascript|json|svg|manifest/.test(tipo); // fotos y letras ya vienen comprimidas
+    archivos.set(ruta, { c, tipo, etag: '"' + huella(c).slice(0, 20) + '"', ...(texto_ ? { br: brotliCompressSync(c), gzip: gzipSync(c) } : {}) });
+  }
   const acepta = q => /\bbr\b/.test(q.headers['accept-encoding'] || '') ? 'br' : /\bgzip\b/.test(q.headers['accept-encoding'] || '') ? 'gzip' : null;
 
   const cuenta = new Map(), seguro = cfg.origen.startsWith('https://'), pre = seguro ? '__Host-' : '';
@@ -27,7 +27,7 @@ export function crearApp(cfg) {
   const sesion = (q, tipo) => b.uno('SELECT * FROM sesiones WHERE hash=? AND tipo=? AND vence>?', huella(token(q, tipo)), tipo, cfg.ahora());
   const abrir = (s, tipo, cli, seg) => { const t = azar(); b.hacer('DELETE FROM sesiones WHERE vence<?', cfg.ahora()); b.hacer('INSERT INTO sesiones VALUES(?,?,?,?)', huella(t), tipo, cli, cfg.ahora() + seg * 1e3); galleta(s, tipo, t, seg); };
   const cerrar = (q, s, tipo) => { b.hacer('DELETE FROM sesiones WHERE hash=?', huella(token(q, tipo))); galleta(s, tipo, '', 0); return {}; };
-  const falsa = hashClave(azar()); // para que tarde igual exista o no la cuenta
+  let falsaGuardada; const falsa = () => falsaGuardada ||= hashClave(azar()); // para que tarde igual exista o no la cuenta
   const correo = v => { const c = texto(v, 120, 5, 'correo').toLowerCase(); if (!/^[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}$/.test(c)) throw new Fallo(400, 'CAMPO', { campo: 'correo' }); return c; };
   const favoritos = c => b.todos('SELECT producto_id p FROM favoritos WHERE cliente_id=?', c).map(x => x.p);
   const yo = c => ({ ...cripto.abrir(b.uno('SELECT datos FROM clientes WHERE id=?', c).datos), favoritos: favoritos(c) });
@@ -51,7 +51,7 @@ export function crearApp(cfg) {
     'GET /api/tienda': ({ url }) => tienda(url.searchParams.get('pais')),
     'POST /api/cotizar': ({ d }) => precios.cotizar(d.pais, d.lineas).publico,
     'POST /api/registro': ({ d, s, ip }) => { limite('reg:' + ip, 10, 3600); const c = correo(d.correo), nombre = texto(d.nombre, 80, 2, 'nombre'); if (typeof d.clave !== 'string' || d.clave.length < 8 || d.clave.length > 100) throw new Fallo(400, 'CAMPO', { campo: 'clave' }); const i = cripto.indice(c); if (b.uno('SELECT 1 x FROM clientes WHERE correo_idx=?', i)) throw new Fallo(409, 'CORREO_USADO'); const id = Number(b.hacer('INSERT INTO clientes(correo_idx,datos,clave,creado) VALUES(?,?,?,?)', i, cripto.cifrar({ nombre, correo: c }), hashClave(d.clave), cfg.ahora()).lastInsertRowid); abrir(s, 'c', id, 30 * 86400); return yo(id); },
-    'POST /api/entrar': ({ d, s, ip }) => { const c = correo(d.correo), i = cripto.indice(c); limite('ent:' + ip, 20, 900); limite('ent:' + i, 8, 900); const x = b.uno('SELECT id,clave FROM clientes WHERE correo_idx=?', i), ok = claveCorrecta(String(d.clave || '').slice(0, 100), x?.clave || falsa); if (!x || !ok) throw new Fallo(401, 'DATOS_INCORRECTOS'); abrir(s, 'c', x.id, 30 * 86400); return yo(x.id); },
+    'POST /api/entrar': ({ d, s, ip }) => { const c = correo(d.correo), i = cripto.indice(c); limite('ent:' + ip, 20, 900); limite('ent:' + i, 8, 900); const x = b.uno('SELECT id,clave FROM clientes WHERE correo_idx=?', i), ok = claveCorrecta(String(d.clave || '').slice(0, 100), x?.clave || falsa()); if (!x || !ok) throw new Fallo(401, 'DATOS_INCORRECTOS'); abrir(s, 'c', x.id, 30 * 86400); return yo(x.id); },
     'POST /api/salir': ({ q, s }) => cerrar(q, s, 'c'),
     'GET /api/yo': ({ cli }) => yo(cli),
     'POST /api/favoritos': ({ cli, d }) => { const p = texto(d.p, 40, 1, 'p'); if (d.si) { if (!b.uno('SELECT 1 x FROM productos WHERE id=?', p)) throw new Fallo(404, 'NO_EXISTE'); b.hacer('INSERT OR IGNORE INTO favoritos VALUES(?,?)', cli, p); } else b.hacer('DELETE FROM favoritos WHERE cliente_id=? AND producto_id=?', cli, p); return favoritos(cli); },
@@ -65,7 +65,7 @@ export function crearApp(cfg) {
     'POST /api/demo/pagar': ({ cli, d }) => { const g = b.uno('SELECT * FROM pagos g JOIN pedidos p ON p.numero=g.pedido WHERE g.sesion=? AND p.cliente_id=?', String(d.sesion), cli); if (!g) throw new Fallo(404, 'NO_EXISTE'); const a = pagos.simularAviso({ sesion: g.sesion, monto: g.monto, moneda: g.moneda, resultado: d.resultado === 'aprobado' ? 'aprobado' : 'rechazado', paisTarjeta: PAISES[d.paisTarjeta] ? d.paisTarjeta : g.pais }); return pedidos.confirmarPago(a.crudo, a.firma); },
     'POST /api/pagos/aviso': ({ crudo, q }) => pedidos.confirmarPago(crudo, q.headers['x-firma']),
 
-    'POST /api/panel/entrar': ({ d, s, ip }) => { limite('dueno:' + ip, 8, 900); limite('dueno', 40, 900); const x = b.uno('SELECT * FROM dueno WHERE id=1'), ok = claveCorrecta(String(d.clave || '').slice(0, 100), x?.clave || falsa), paso = x && verificarTotp(cripto.abrir(x.secreto), String(d.codigo || ''), x.ultimo, cfg.ahora()); if (!x || !ok || paso == null) { registrar(ip, 'panel', 'Intento de entrada fallido'); throw new Fallo(401, 'DATOS_INCORRECTOS'); } b.hacer('UPDATE dueno SET ultimo=? WHERE id=1', paso); abrir(s, 'd', null, 8 * 3600); registrar('dueño', 'panel', 'Entró al panel'); return {}; },
+    'POST /api/panel/entrar': ({ d, s, ip }) => { limite('dueno:' + ip, 8, 900); limite('dueno', 40, 900); const x = b.uno('SELECT * FROM dueno WHERE id=1'), ok = claveCorrecta(String(d.clave || '').slice(0, 100), x?.clave || falsa()), paso = x && verificarTotp(cripto.abrir(x.secreto), String(d.codigo || ''), x.ultimo, cfg.ahora()); if (!x || !ok || paso == null) { registrar(ip, 'panel', 'Intento de entrada fallido'); throw new Fallo(401, 'DATOS_INCORRECTOS'); } b.hacer('UPDATE dueno SET ultimo=? WHERE id=1', paso); abrir(s, 'd', null, 8 * 3600); registrar('dueño', 'panel', 'Entró al panel'); return {}; },
     'POST /api/panel/salir': ({ q, s }) => cerrar(q, s, 'd'),
     'GET /api/panel/datos': () => n.panel.datos(),
     'POST /api/panel/paises/([A-Z]{2})': ({ d, k }) => { paises.cambiar(k, d, 'dueño'); return {}; },
@@ -79,11 +79,11 @@ export function crearApp(cfg) {
   const rutas = Object.entries(R).map(([k, f]) => { const [m, r] = k.split(' '); return { m, re: new RegExp('^' + r + '$'), f, libre: LIBRES.has(k), quien: LIBRES.has(k) ? null : r.startsWith('/api/panel/') ? 'd' : 'c', aviso: r === '/api/pagos/aviso' }; });
   const leer = (q, max) => new Promise((ok, mal) => { const t = []; let n = 0; q.on('data', x => { n += x.length; if (n > max) { mal(new Fallo(413, 'MUY_GRANDE')); q.removeAllListeners('data'); q.resume(); } else t.push(x); }); q.on('end', () => ok(Buffer.concat(t).toString())); q.on('error', mal); });
 
-  const srv = createServer(async (q, s) => {
+  const manejar = async (q, s) => {
     for (const [k, v] of Object.entries({ 'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()', 'cross-origin-opener-policy': 'same-origin', 'x-robots-tag': 'noindex' })) s.setHeader(k, v);
     const json = (e, o) => { s.writeHead(e, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); s.end(JSON.stringify(o)); };
     try {
-      const host = q.headers.host || '', puerto = srv.address().port, origen = cfg.origen || 'http://' + host;
+      const host = q.headers.host || '', puerto = cfg.origen ? 0 : srv.address().port, origen = cfg.origen || 'http://' + host;
       if (cfg.origen ? host !== new URL(cfg.origen).host : ![`localhost:${puerto}`, `127.0.0.1:${puerto}`].includes(host)) throw new Fallo(421, 'DIRECCION');
       const url = new URL(q.url, origen), ruta = url.pathname, ip = q.socket.remoteAddress;
       if (ruta.startsWith('/api/')) {
@@ -108,17 +108,18 @@ export function crearApp(cfg) {
       const como = a.br && acepta(q);
       s.writeHead(suelto || PAGINAS.test(ruta) ? 200 : 404, { 'content-type': a.tipo, etag: a.etag, 'cache-control': /^\/(fuentes|fotos)\//.test(ruta) ? 'public, max-age=604800' : 'no-cache', ...(como ? { 'content-encoding': como, vary: 'accept-encoding' } : {}) }); s.end(q.method === 'HEAD' ? undefined : como ? a[como] : a.c);
     } catch (e) { if (s.headersSent) return s.destroy(); if (e instanceof Fallo) { if (e.estado === 429) s.setHeader('retry-after', String(e.datos.espera)); if (e.estado === 413) s.setHeader('connection', 'close'); return json(e.estado, { error: e.codigo, datos: e.datos }); } console.error(new Date().toISOString(), e.stack); json(500, { error: 'FALLO_INTERNO' }); }
-  });
+  };
+  const srv = createServer(manejar);
   srv.requestTimeout = 20000; srv.headersTimeout = 10000;
 
   // Trabajo en segundo plano: reintentos, seguimiento, atrasos, existencias y copia diaria
   let relojes = [];
   const seguro_ = f => async () => { try { await f(); } catch (e) { console.error(new Date().toISOString(), e.stack); } };
   return {
-    ...n, srv, cuenta,
+    ...n, srv, cuenta, manejar,
     arrancar() { relojes = [setInterval(seguro_(pedidos.procesar), 2000), setInterval(seguro_(pedidos.sincronizar), 30000), setInterval(seguro_(async () => { pedidos.revisarTiempos(); await catalogo.sincronizar(); n.respaldos.diaria(); }), 60000)]; seguro_(() => n.respaldos.diaria())(); },
     parar() { relojes.forEach(clearInterval); },
-    ponerClave(clave) { const secreto = secretoTotp(); b.hacer('INSERT INTO dueno VALUES(1,?,?,0) ON CONFLICT(id) DO UPDATE SET clave=excluded.clave, secreto=excluded.secreto, ultimo=0', hashClave(clave), cripto.cifrar(secreto)); b.hacer("DELETE FROM sesiones WHERE tipo='d'"); registrar('sistema', 'clave', 'Clave nueva del panel'); return secreto; },
+    ponerClave(clave, secreto = secretoTotp()) { b.hacer('INSERT INTO dueno VALUES(1,?,?,0) ON CONFLICT(id) DO UPDATE SET clave=excluded.clave, secreto=excluded.secreto, ultimo=0', hashClave(clave), cripto.cifrar(secreto)); b.hacer("DELETE FROM sesiones WHERE tipo='d'"); registrar('sistema', 'clave', 'Clave nueva del panel'); return secreto; },
     hayDueno: () => !!b.uno('SELECT 1 x FROM dueno'),
   };
 }

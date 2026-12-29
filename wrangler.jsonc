@@ -1,0 +1,15 @@
+// Configuración para publicar GROW Envíos (modo demo) en el plan gratis de Cloudflare.
+// Publicar: npx wrangler deploy   ·  Probar en la computadora: npx wrangler dev
+{
+  "name": "grow-envios",
+  "main": "src/nube/worker.js",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "TIENDA", "class_name": "Tienda" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Tienda"] }],
+  "vars": { "ORIGEN": "https://grow-envios.whatsapp-servidor.workers.dev" },
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true }
+}

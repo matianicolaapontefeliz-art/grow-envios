@@ -11,6 +11,20 @@ Compra fácil. Te llega a casa.
 
 Si pierdes la clave: cierra la ventana y abre **Crear clave nueva del panel.bat**.
 
+## En internet (enlace fijo)
+**https://grow-envios.whatsapp-servidor.workers.dev** · panel en `/panel`. Modo demo, plan gratis de Cloudflare. Funciona con la computadora apagada.
+
+- Clave del panel: `%LOCALAPPDATA%\GROW-Envios-nube\CLAVE-DEL-PANEL.txt` (las claves están en `claves.env`, en la misma carpeta; no las borres ni las subas).
+- Los datos de internet son aparte de los de tu computadora.
+- Actualizar después de cambiar algo: `npx wrangler deploy`
+- Probar antes en la computadora: `npx wrangler dev` (necesita un archivo `.dev.vars` con claves de prueba).
+- Comprobar que todo sigue bien: `node herramientas/probar-web.js <dirección> [clave totp]` (crea datos de prueba).
+- Cómo está hecho: `src/nube/worker.js`; las compras y pedidos usan el mismo código que la versión local. El seguimiento automático va cada hora.
+- Límites del plan gratis: unas 2,300 visitas a la portada al día (calculado, no probado).
+
+## Enlace público (temporal)
+Doble clic en **Publicar GROW Envios.bat**: abre la tienda a internet con un enlace de Cloudflare (gratis, sin cuenta). Funciona mientras la ventana siga abierta y la computadora encendida; el enlace cambia cada vez. Usa datos aparte en `%LOCALAPPDATA%\GROW-Envios-publica`, donde también está `ENLACE.txt`. Sigue en modo demo.
+
 ## Probar fallos desde el panel
 - **Proveedores**: ponlo "Caído" o "Cortar a mitad" y haz un pedido.
 - **Resumen**: "Avanzar los envíos un paso" mueve los paquetes hasta entregados.
