@@ -45,7 +45,9 @@ No lo he probado en un teléfono real. Con cable USB y la depuración USB activa
 - `node pruebas/tareas.js <carpeta de playwright-core> <carpeta de la versión> <antes|ahora>` — cuenta toques, campos y tiempo de las 5 tareas de un cliente
 - `node herramientas/diezmil.js` y `node herramientas/milpedidos.js` — velocidad con 10,000 productos y 3,000 pedidos simulados
 - `node pruebas/navegador.js <carpeta de playwright-core>` — recorrido en celular simulado, con capturas en `capturas/navegador`
-- `python herramientas/logos.py` — vuelve a sacar los logos e iconos desde `herramientas/logo-original.png`
+- `python herramientas/logo.py Poppins-Bold.ttf` — dibuja el logo y el icono en SVG · `python herramientas/logos.py` — saca los iconos PNG desde `herramientas/logo-original.png`
+- `python herramientas/anuncios.py` — vuelve a preparar las fotos grandes de los anuncios (hasta 3840 px)
+- `node herramientas/nitidez.js <carpeta de playwright-core>` — mide si cada foto tiene puntos de sobra en celular, laptop, 2K y 4K, y cuánto pesa cada página
 - `python herramientas/fotos.py` — vuelve a preparar las 600 fotos según `datos/fotos.json` (origen de cada una en RECURSOS.md)
 - `node herramientas/capturas.js <carpeta de playwright-core>` — capturas de todas las pantallas en `capturas/despues`
 - `node herramientas/velocidad.js <carpeta de playwright-core>` — tiempo de la primera pantalla con internet de celular simulado
@@ -62,7 +64,7 @@ Todo el diseño está en un solo archivo: `public/estilos.css` (colores, letra, 
 Las fotos son de muestra: colección Amazon Berkeley Objects, licencia CC BY 4.0, crédito Amazon.com (se ve en "Créditos de fotos"). Son productos de otras marcas: **antes de vender hay que cambiarlas por las fotos de tu proveedor.**
 
 ## Cambiar de logo
-Reemplaza `herramientas/logo-original.png`, corre `python herramientas/logos.py`, revisa el resultado y reinicia. El programa está ajustado a la forma del logo actual: con otro dibujo puede necesitar cambios.
+Reemplaza `public/logo.svg`, `public/icono.svg` y `herramientas/logo-original.png`, corre `python herramientas/logos.py`, revisa el resultado y reinicia. El programa está ajustado a la forma del logo actual: con otro dibujo puede necesitar cambios.
 
 ## Cómo está ordenado el código
 - `src/catalogo` productos, categorías, buscador, filtros, ofertas y reseñas · `src/carrito` precios y entrega · `src/pagos` · `src/pedidos` · `src/proveedores` · `src/usuarios` cuentas, invitados y direcciones · `src/panel` · `src/web` servidor y páginas · `src/nube` Cloudflare

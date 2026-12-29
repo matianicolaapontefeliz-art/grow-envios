@@ -28,10 +28,10 @@ tecnologia-3|200|electrico|Flat wireless charger|Just set your phone down. Wall 
 tecnologia-4|100|electrico|USB hub with network port|Adds three USB ports and an ethernet port.|Plug|USB-A,USB-C
 tecnologia-5|250||Car phone holder|Extending arm and one-hand clamp.|Base|Suction cup,Air vent
 tecnologia-6|200||Pocket tripod|Extending legs for group photos.|Includes|Tripod only,With phone clamp
-mascotas-1|900||Padded cat house|Tent shape with a removable washable cushion.|Size|Medium,Large
+mascotas-1|900||Padded cat house|Soft inside and out, with wooden legs. The top doubles as a stool.|Size|Medium,Large
 mascotas-2|3500||Scratching post with bed|Sisal post with a nest on top.|Height|50 cm,70 cm
 mascotas-3|300||Slow feeder bowl|The shapes inside help your dog chew calmly.|Size|Small,Large
-mascotas-4|3200||Rolling pet carrier|Mesh windows, extending handle and wheels.|Max weight|8 kg,12 kg
+mascotas-4|3200||Rolling pet carrier|Mesh windows, shoulder strap and wheels.|Max weight|8 kg,12 kg
 mascotas-5|250||Chew toys|A ring and a rubber dumbbell with soft nubs.|Pack|2 pieces,4 pieces
 mascotas-6|8000||Cat tower|Cave below, two levels and posts for claws.|Color|Gray
 deportes-1|900||Floral exercise mat|Good grip, rolls up easily.|Thickness|4 mm,6 mm

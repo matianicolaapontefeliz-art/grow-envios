@@ -42,6 +42,19 @@ export function crearCatalogo(b, prov, cfg) {
     b.trato(() => { for (const p of b.todos('SELECT id,cat,nombre FROM productos WHERE id NOT IN (SELECT producto_id FROM clasificacion)')) b.hacer('INSERT INTO clasificacion VALUES(?,?,?)', p.id, ...clasificar(p.id, p.cat, p.nombre)); });
   }
   ordenar();
+  // Fichas cuya foto se cambió por otra más nítida de un modelo parecido: el texto dice lo que se ve
+  if (!b.uno("SELECT 1 x FROM marcas WHERE clave='fotos-nitidas'")) b.trato(() => {
+    const cambian = new Set(['tecnologia-19', 'mascotas-1', 'mascotas-4', 'mascotas-8', 'mascotas-9', 'juguetes-20']);
+    for (const d of datos()) if (cambian.has(d.id)) {
+      b.hacer('UPDATE productos SET nombre=?,texto=?,nombre_en=?,texto_en=? WHERE id=?', d.nombre, d.texto, d.nombreEn, d.textoEn, d.id);
+      b.hacer('UPDATE detalles SET medidas=?,medidas_en=? WHERE producto_id=?', d.medidas, d.medidasEn, d.id);
+      const hay = b.todos('SELECT id FROM variantes WHERE producto_id=? ORDER BY id', d.id), en = d.valoresEn.split(',');
+      d.valores.split(',').forEach((v, j) => { if (hay[j]) b.hacer('UPDATE variantes SET nombre=?,nombre_en=? WHERE id=?', v.split(':')[0], en[j], hay[j].id); });
+    }
+    b.hacer("INSERT OR IGNORE INTO marcas VALUES('fotos-nitidas',?)", cfg.ahora());
+  });
+  // De cada foto: su medida más grande y una vista previa diminuta para mostrar mientras llega (la prepara herramientas/fotos.py)
+  const vistas = new Map(leer('fotos-listas.txt').map(([id, mayor, previa]) => ['/fotos/' + id, [+mayor, previa]]));
 
   let version = 1, memoria = null;
   const FICHA = 'SELECT p.*, p.cat tipo, c.cat, c.sub, COALESCE(d.creado,0) creado FROM productos p JOIN clasificacion c ON c.producto_id=p.id LEFT JOIN detalles d ON d.producto_id=p.id';
@@ -76,7 +89,7 @@ export function crearCatalogo(b, prov, cfg) {
       }
       return { bien, cambios: cambiados.size, cambiados: [...cambiados] };
     },
-    leerProductos, ordenar,
+    leerProductos, ordenar, vista: foto => vistas.get(foto),
     // Nombres, textos y opciones de todos: para el buscador y los filtros
     todo: () => memoria ||= leerProductos(),
     version: () => version,

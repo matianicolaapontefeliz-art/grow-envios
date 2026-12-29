@@ -1,5 +1,5 @@
 // Recorrido completo en el navegador, en 4 tamaños de pantalla. Usa datos temporales.
-// Uso: node pruebas/recorrido.js <carpeta de playwright-core> [carpeta para las fotos] [anchos 360,390,768,1440]
+// Uso: node pruebas/recorrido.js <carpeta de playwright-core> [carpeta para las fotos] [anchos 360,390,768,1440,2560,3840]
 import { pathToFileURL } from 'node:url';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
-const [pwDir, salida, anchos = '360,390,768,1440'] = process.argv.slice(2);
+const [pwDir, salida, anchos = '360,390,768,1440,2560,3840'] = process.argv.slice(2);
 if (!pwDir) throw new Error('Falta la carpeta de playwright-core');
 const mod = f => import(pathToFileURL(resolve(RAIZ, f)).href);
 const { crearConfig } = await mod('src/config.js'), { crearApp } = await mod('src/app.js');
@@ -37,11 +37,13 @@ const nav = await pw.chromium.launch({ channel: 'chrome' });
 
 for (const ancho of anchos.split(',').map(Number)) {
   const movil = ancho < 700;
-  const ctx = await nav.newContext({ viewport: { width: ancho, height: movil ? 780 : 900 }, isMobile: movil, hasTouch: movil, serviceWorkers: 'block' });
+  const ctx = await nav.newContext({ viewport: { width: ancho, height: movil ? 780 : Math.max(900, ancho * 9 / 16) }, isMobile: movil, hasTouch: movil, serviceWorkers: 'block' });
   const p = await ctx.newPage(), errores = [];
   p.setDefaultTimeout(20000);
   p.on('pageerror', e => errores.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/status of (401|409)/.test(m.text())) errores.push(m.text()); });
+  let mayor = 0; // la foto más grande que bajó en todo el recorrido
+  p.on('response', r => { const n = +r.url().match(/-(\d+)\.(?:avif|webp)$/)?.[1]; if (n > mayor) mayor = n; });
   const ok = (nombre, bien, detalle) => revisar(ancho, nombre, bien, detalle);
   const listo = async () => { await p.waitForLoadState('networkidle'); await p.waitForTimeout(250); };
   const ir = async ruta => { await p.goto(url + ruta); await listo(); };
@@ -69,12 +71,12 @@ for (const ancho of anchos.split(',').map(Number)) {
     await ir('/');
     ok('inicio: 4 anuncios, 10 categorías y las 4 secciones', await p.locator('.anuncio').count() === 4 && await p.locator('.categoria').count() === 10 && await texto().then(t => ['Ofertas de hoy', 'Menos de US$10', 'Novedades', 'Para ti'].every(x => t.includes(x))));
     const columnas = await p.locator('.rejilla').first().evaluate(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
-    ok(`inicio: ${columnas} columnas`, columnas === (ancho < 600 ? 2 : ancho < 1024 ? 3 : 5));
+    ok(`inicio: ${columnas} columnas`, columnas === (ancho < 600 ? 2 : ancho < 1024 ? 3 : ancho < 2000 ? 5 : ancho < 3000 ? 6 : 8));
     const antes = await p.locator('.rejilla .ficha').count();
     for (let k = 0; k < 6; k++) { await p.mouse.wheel(0, 6000); await p.waitForTimeout(150); await p.evaluate(() => scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(150); }
     ok('inicio: al bajar cargan más productos', await p.locator('.rejilla .ficha').count() > antes, `${antes}`);
     await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(200);
-    ok('inicio: el buscador se queda fijo al bajar', await p.locator('.busca').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom < 90; }));
+    ok('inicio: el buscador se queda fijo al bajar', await p.locator('.busca').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom < 5.7 * parseFloat(getComputedStyle(document.documentElement).fontSize); }));
     await p.evaluate(() => scrollTo(0, 0)); await medir('inicio', '01-inicio');
     /* Categorías: tres niveles y ruta para volver */
     await p.locator('.pie a, .arriba-nav a').filter({ hasText: 'Categorías', visible: true }).first().click(); await listo();
@@ -235,6 +237,7 @@ for (const ancho of anchos.split(',').map(Number)) {
     await medir('precio normal otra vez', '14-oferta-vencida');
     await p.evaluate(() => localStorage.removeItem('ge-carrito'));
   } catch (e) { ok('el recorrido terminó', false, e.message.split('\n')[0]); if (salida) await p.screenshot({ path: join(salida, `${ancho}-ERROR.png`), fullPage: true }).catch(() => {}); }
+  if (movil) ok('el celular nunca baja una foto de 3840 px', mayor > 0 && mayor < 3840, mayor);
   ok('sin errores de JavaScript', !errores.length, errores.slice(0, 3).join(' | '));
   await ctx.close();
 }

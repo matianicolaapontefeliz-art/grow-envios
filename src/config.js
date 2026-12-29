@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
@@ -22,8 +23,12 @@ export function leerEnv() {
 export const PLATAFORMA = {
   abrirBase, crearRespaldos,
   leerDatos: f => readFileSync(join(RAIZ, 'datos', f), 'utf8'),
-  leerPublicos(d = join(RAIZ, 'public')) { // lista cerrada: nada fuera de /public se puede pedir
-    return readdirSync(d).flatMap(f => { const r = join(d, f); return statSync(r).isDirectory() ? this.leerPublicos(r) : [['/' + relative(join(RAIZ, 'public'), r).replaceAll('\\', '/'), readFileSync(r)]]; });
+  // Lista cerrada: nada fuera de /public se puede pedir. Las fotos son miles: se anotan aquí y se leen solo al pedirlas.
+  leerPublicos(d = join(RAIZ, 'public')) {
+    return readdirSync(d, { withFileTypes: true }).flatMap(f => {
+      const r = join(d, f.name), ruta = '/' + relative(join(RAIZ, 'public'), r).replaceAll('\\', '/');
+      return f.isDirectory() ? this.leerPublicos(r) : [[ruta, ruta.startsWith('/fotos/') ? { leer: () => readFile(r), sello: () => { const e = statSync(r); return `${e.size}-${Math.round(e.mtimeMs)}`; } } : readFileSync(r)]];
+    });
   },
 };
 

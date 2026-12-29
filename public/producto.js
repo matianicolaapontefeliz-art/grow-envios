@@ -1,9 +1,30 @@
 // La página de un producto. Orden fijo: fotos, nombre, precio total, entrega, variantes, comprar,
 // detalles, medidas, devolución, preguntas, reseñas y parecidos.
-import { h, api, nota, icono } from '/comun.js';
+import { h, api, nota, icono, imagen } from '/comun.js';
 import { E, t, a, ir, btn, dinero, dia, leer, guardar, contador, alCarrito, categoria, migas, traer, guardados, guardarProducto, estrellas, ficha, formulario } from '/base.js';
 
 export const nombresLugar = p => { const c = categoria(p.cat); return [c, c?.subs.find(s => s.id === p.sub)]; };
+
+// La galería mide media pantalla en laptop y casi toda en el celular
+const GRANDE = '(min-width:900px) 50vw, min(100vw, 42vh)';
+
+// Zoom: la foto completa y, con un toque, a su tamaño real. Con el ratón se recorre moviéndolo; con el dedo, arrastrando.
+function ampliar(ruta, vista, nombre) {
+  const img = imagen(ruta, { vista, sizes: '100vw', tope: true, alt: nombre, width: 1200, height: 1200 }), foto = img.querySelector('img'), marco = h('div.visor-marco', img);
+  const real = () => vista[0] / (devicePixelRatio || 1);
+  foto.style.maxWidth = foto.style.maxHeight = real() + 'px'; // nunca más grande que la foto real
+  const mover = e => { if (e.pointerType !== 'mouse' || !visor.classList.contains('cerca')) return; const r = marco.getBoundingClientRect(); marco.scrollLeft = (e.clientX - r.left) / r.width * (marco.scrollWidth - r.width); marco.scrollTop = (e.clientY - r.top) / r.height * (marco.scrollHeight - r.height); };
+  const alternar = e => {
+    const antes = foto.getBoundingClientRect(); if (!visor.classList.contains('cerca') && antes.width > real() * .95) return; // ya se ve completa
+    const x = (e.clientX - antes.left) / antes.width, y = (e.clientY - antes.top) / antes.height, cerca = visor.classList.toggle('cerca');
+    foto.style.width = foto.style.height = cerca ? real() + 'px' : ''; if (cerca) foto.sizes = foto.previousElementSibling.sizes = real() + 'px'; // pide la medida completa
+    if (cerca) { marco.scrollLeft = x * real() - marco.clientWidth / 2; marco.scrollTop = y * real() - marco.clientHeight / 2; }
+  };
+  marco.addEventListener('pointermove', mover); marco.addEventListener('click', alternar);
+  const visor = h('dialog.visor', { 'aria-label': nombre, onclose: () => visor.remove() }, marco, h('button.btn.cuadro.cerrar-visor', { type: 'button', 'aria-label': t('cerrar'), onclick: () => visor.close() }, icono('cerrar')));
+  document.body.append(visor); visor.showModal(); visor.classList.toggle('justa', foto.getBoundingClientRect().width > real() * .95);
+  addEventListener('popstate', () => visor.close(), { once: true });
+}
 
 export async function producto(id) {
   const p = await traer('producto/' + id), [cat, sub] = nombresLugar(p);
@@ -11,8 +32,9 @@ export async function producto(id) {
   let v = p.variantes.find(x => !x.agotado) || p.variantes[0];
 
   /* Galería: tres fotos que se deslizan */
-  const carril = h('div.carril', p.fotos.map((r, k) => h('span.foto', h('img', { src: r + '.webp', alt: k ? t('fotoN', { n: k + 1, t: p.fotos.length }) : p.nombre, width: 900, height: 900, ...(k ? { loading: 'lazy' } : { fetchpriority: 'high' }) }))));
-  const minis = p.fotos.map((r, k) => h('button.mini', { type: 'button', 'aria-label': t('fotoN', { n: k + 1, t: p.fotos.length }), 'aria-current': k ? null : 'true', onclick: () => carril.scrollTo({ left: k * carril.clientWidth, behavior: 'smooth' }) }, h('img', { src: r + (k ? '.webp' : '-c.webp'), alt: '', width: 56, height: 56, loading: 'lazy' })));
+  const carril = h('div.carril', p.fotos.map(({ ruta, vista }, k) => h('button.foto', { type: 'button', 'aria-label': `${t('ampliar')}: ${t('fotoN', { n: k + 1, t: p.fotos.length })}`, onclick: () => ampliar(ruta, vista, p.nombre) },
+    imagen(ruta, { vista, sizes: GRANDE, tope: true, alt: k ? t('fotoN', { n: k + 1, t: p.fotos.length }) : p.nombre, width: 1200, height: 1200, ...(k ? { loading: 'lazy', fetchpriority: 'low' } : { fetchpriority: 'high' }) }))));
+  const minis = p.fotos.map(({ ruta }, k) => h('button.mini', { type: 'button', 'aria-label': t('fotoN', { n: k + 1, t: p.fotos.length }), 'aria-current': k ? null : 'true', onclick: () => carril.scrollTo({ left: k * carril.clientWidth, behavior: 'smooth' }) }, imagen(ruta, { width: 56, height: 56, loading: 'lazy' })));
   carril.addEventListener('scroll', () => { const n = Math.round(carril.scrollLeft / (carril.clientWidth || 1)); minis.forEach((b, k) => k === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }, { passive: true });
   const puesto = () => guardados().includes(id);
   const corazon = btn(icono('corazon'), async b => { const si = !puesto(); await guardarProducto(id, si); b.setAttribute('aria-pressed', String(si)); b.setAttribute('aria-label', t(si ? 'guardado' : 'favorito')); }, 'cuadro.corazon', { 'aria-pressed': String(puesto()), 'aria-label': t(puesto() ? 'guardado' : 'favorito') });
@@ -39,7 +61,7 @@ export async function producto(id) {
   const n = E.tienda.pais.devolucion;
   return [cat && migas([cat.nombre, '/c/' + cat.id], ...(sub ? [[sub.nombre, `/c/${cat.id}/${sub.id}`]] : []), [p.nombre]),
     h('article.prod',
-      h('div.galeria', carril, h('div.minis', minis), corazon),
+      h('div.galeria', carril, h('div.minis', minis), corazon, h('span.lupa', icono('ampliar', 20), h('span', t('ampliar')))),
       h('div.info',
         h('div.grupo', h('h1', p.nombre), p.nota ? estrellas(p.nota) : h('span.etiqueta.bien', t('nuevoP')), precio, oferta, h('p.gris', t('incluye'))),
         llega,
@@ -84,7 +106,7 @@ export async function comparar() {
   const [cat, sub] = nombresLugar(ps[0]);
   return [cat && migas([cat.nombre, '/c/' + cat.id], ...(sub ? [[sub.nombre, `/c/${cat.id}/${sub.id}`]] : []), [t('comparar')]), h('h1', t('comparacion')),
     h('table.comparacion.c' + ps.length, h('caption.oculto', ps.map(p => p.nombre).join(', ')),
-      h('thead', h('tr', ps.map(p => h('th', { scope: 'col' }, a('a', '/p/' + p.id, h('span.foto', h('img', { src: p.foto + '-c.webp', alt: '', width: 400, height: 400 })), h('span', p.nombre)))))),
+      h('thead', h('tr', ps.map(p => h('th', { scope: 'col' }, a('a', '/p/' + p.id, h('span.foto', imagen(p.foto, { vista: p.vista, sizes: '(min-width:900px) 28vw, 45vw', tope: true })), h('span', p.nombre)))))),
       h('tbody', fila(t('precioTotal'), p => [h('strong' + (p.desde === barato && !p.agotado ? '.mejor' : ''), (p.varios ? t('desde') + ' ' : '') + dinero(p.desde)), p.pct && h('b.rebaja', `−${p.pct}%`), p.agotado && h('span.etiqueta', t('agotado'))]),
         fila(t('entrega'), p => h('span' + (p.dias[1] === pronto ? '.mejor' : ''), `${dia(p.variantes[0].llega[0])} – ${dia(p.variantes[0].llega[1])}`)),
         fila(t('opcionesP'), p => p.variantes.filter(v => !v.agotado).map(v => v.nombre).join(', ')), fila(t('medidas'), p => p.medidas), fila(t('opinion'), p => p.nota ? estrellas(p.nota) : t('nuevoP')),

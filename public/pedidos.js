@@ -1,5 +1,5 @@
 // Mis pedidos: pestañas, detalle con seguimiento por paquete, reseñas, avisos y página de prueba del transportista.
-import { h, api, nota, icono, svg } from '/comun.js';
+import { h, api, nota, icono, svg, imagen } from '/comun.js';
 import { E, t, par, a, ir, btn, irBoton, dinero, dia, momento, guardar, leer, foto, vacio, etiqueta, estado, migas, doble, formulario, pieLegal } from '/base.js';
 import { PASOS, LUGARES, PROBLEMAS } from '/textos.js';
 import { desglose, barraTotal } from '/compra.js';
@@ -83,7 +83,7 @@ function paquete(p, q, k, total, reportar) {
   const movible = q.simulado && !['por_pagar', 'vencido', 'cancelado', 'revision'].includes(p.estado) && ['confirmado', ...EN_CAMINO].includes(q.estado);
   return h('section.tarjeta',
     h('div.fila', h('h2', t('paqueteDe', { n: k + 1, t: total })), etiqueta(q.estado)),
-    q.articulos.map(x => h('div.articulo', x.foto && h('span.foto.miniatura', h('img', { src: x.foto + '-c.webp', alt: '' })), h('span', `${x.c} × ${x.nombre}${x.variante ? ` · ${x.variante}` : ''}`))),
+    q.articulos.map(x => h('div.articulo', x.foto && h('span.foto.miniatura', imagen(x.foto)), h('span', `${x.c} × ${x.nombre}${x.variante ? ` · ${x.variante}` : ''}`))),
     q.atraso && h('div.atraso', { role: 'alert' }, icono('reloj'),
       h('div.columna', h('strong', q.atraso.motivo), h('p', `${t('nuevaFecha')}: `, h('strong', dia(q.atraso.nueva))), h('div', h('h3', t('queHacer')), h('p', t('queHacerT'))), h('button.btn', { type: 'button', onclick: reportar }, t('problema')))),
     !MUERTOS.includes(q.estado) && [linea(q), mapa(q), seguimiento(q)],
@@ -143,7 +143,7 @@ function resenas(p) {
   return h('details.tarjeta', { id: 'resenar' }, h('summary', h('span', t('resenar')), icono('abajo')), p.porResenar.map(id => {
     const l = p.lineas.find(x => x.p === id), enviar = h('button.btn', { type: 'submit' }, t('publicar'));
     return formulario({}, enviar, async d => { const r = await api(`pedidos/${p.numero}/resena`, { producto: id, nota: Number(d.nota), texto: d.texto }); document.activeElement?.blur(); nota(t(r.visible ? 'resenaOk' : 'resenaDemo')); await E.pintar(); },
-      h('div.articulo', h('span.foto.miniatura', h('img', { src: l.foto + '-c.webp', alt: '' })), h('strong', l.nombre)),
+      h('div.articulo', h('span.foto.miniatura', imagen(l.foto)), h('strong', l.nombre)),
       h('label.campo', t('tuNota'), h('select', { name: 'nota' }, [5, 4, 3, 2, 1].map(n => h('option', { value: String(n) }, '★'.repeat(n) + ` ${t('notaDe', { n })}`)))), h('label.campo', t('tuResena'), h('textarea', { name: 'texto', maxlength: '600' })), enviar);
   }));
 }

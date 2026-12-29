@@ -42,12 +42,46 @@ const TRAZOS = {
   mensaje: 'M4 5h16v11H10l-4 4v-4H4z',
   lugar: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
   izquierda: 'M15 6l-6 6 6 6',
+  ampliar: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20M10.5 8v5M8 10.5h5',
 };
 export function icono(nombre, tam = 24) {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), t = document.createElementNS(ns, 'path');
   for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: tam, height: tam, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' })) s.setAttribute(k, v);
-  t.setAttribute('d', TRAZOS[nombre]); s.append(t);
+  t.setAttribute('d', TRAZOS[nombre]); s.append(t); s.style.width = s.style.height = tam / 16 + 'rem'; // crece con la letra
   return s;
+}
+
+/* ───── Fotos ─────
+   Cada foto está guardada en varias medidas, en AVIF y en WebP; el navegador baja solo la que su pantalla necesita.
+   vista: [medida más grande, vista previa de 6×6 puntos]. Sin ella (miniaturas) se usa la de 400.
+   tope: no mostrarla más grande que sus propios puntos, para que nunca se vea borrosa. */
+const MEDIDAS = [400, 800, 1200, 2000];
+// Al abrir la tienda, las fotos que todavía no se ven esperan a que lleguen las de la primera pantalla
+let cola = [], faltan = 0;
+const soltar = () => { const c = cola || []; cola = null; c.forEach(f => f()); };
+export function urgente(img) { faltan++; const fin = () => { if (!--faltan) soltar(); }; img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); return img; }
+if (globalThis.addEventListener) { for (const e of ['scroll', 'pointerdown', 'keydown']) addEventListener(e, soltar, { once: true, passive: true, capture: true }); setTimeout(soltar, 3500); }
+
+export function imagen(ruta, { vista, sizes, tope, ...extra } = {}) {
+  const mayor = sizes && vista ? vista[0] : 400, medidas = [...new Set([...MEDIDAS.filter(m => m <= mayor), mayor])];
+  const lista = tipo => medidas.map(m => `${ruta}-${m}.${tipo} ${m}w`).join(', ');
+  const img = h('img', { alt: '', width: 400, height: 400, decoding: 'async', ...extra });
+  if (tope) img.style.maxWidth = img.style.maxHeight = mayor / (devicePixelRatio || 1) + 'px';
+  const caja = h('picture', h('source', { type: 'image/avif' }), img);
+  if (vista) { // la vista previa se ve hasta que llega la foto
+    const c = previa(vista[1]), fin = () => { img.classList.remove('llegando'); c.remove(); };
+    img.classList.add('llegando'); img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); caja.append(c);
+  }
+  // las medidas van antes que la dirección, para que no se pida una que no toca
+  const avif = caja.firstChild, pedir = () => { avif.sizes = img.sizes = sizes || '100px'; avif.srcset = lista('avif'); img.srcset = lista('webp'); img.src = `${ruta}-400.webp`; };
+  if (extra.loading !== 'lazy') { if (cola) urgente(img); pedir(); }
+  else if (cola) { cola.push(pedir); setTimeout(() => { if (!faltan) soltar(); }); } else pedir();
+  return caja;
+}
+function previa(texto) {
+  const c = h('canvas.previa', { width: 6, height: 6, 'aria-hidden': 'true' }), x = c.getContext('2d'), d = x.createImageData(6, 6);
+  let k = 0; for (const par of atob(texto)) for (const v of [par.charCodeAt(0) >> 4, par.charCodeAt(0) & 15]) { d.data[k++] = v * 17; if (k % 4 === 3) d.data[k++] = 255; }
+  x.putImageData(d, 0, 0); return c;
 }
 
 const sinRed = () => Object.assign(new Error('SIN_RED'), { codigo: 'SIN_RED' });

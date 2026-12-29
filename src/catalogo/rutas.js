@@ -20,7 +20,7 @@ export function rutasCatalogo({ cfg, paises, precios, vitrina, catalogo, estante
     const e = vitrina.uno(p.codigo, k); if (!e) throw new Fallo(404, 'NO_EXISTE');
     const i = p.idioma === 'en' ? 1 : 0, x = catalogo.producto(k), hoy = cfg.ahora();
     return {
-      ...estante.ficha(e, i), eje: i ? x.eje_en : x.eje, texto: i ? x.texto_en : x.texto, medidas: i ? x.medidas_en : x.medidas, fotos: [x.foto, x.foto + '-2', x.foto + '-3'],
+      ...estante.ficha(e, i), eje: i ? x.eje_en : x.eje, texto: i ? x.texto_en : x.texto, medidas: i ? x.medidas_en : x.medidas, fotos: ['', '-2', '-3'].map(n => ({ ruta: x.foto + n, vista: catalogo.vista(x.foto + n) })),
       variantes: e.variantes.map(v => ({ id: v.id, nombre: i ? v.nombre_en : v.nombre, total: v.total, antes: v.antes, pct: v.pct, ...(v.agotado ? { agotado: true } : {}), llega: v.dias.map(d => hoy + d * 864e5), envio: Math.round(v.costos[1] * p.cambio) })),
       ...opiniones.de(k), parecidos: estante.parecidos(p, k),
     };

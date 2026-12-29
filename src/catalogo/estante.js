@@ -18,7 +18,7 @@ export function crearEstante({ vitrina, catalogo, buscador, opiniones }) {
   // Lo que lleva una tarjeta
   const ficha = (e, i) => {
     const { x, variantes, desde, antes, pct, fin, quedan, agotado, dias } = e, r = opiniones.resumen(x.id);
-    return { id: x.id, cat: x.cat, sub: x.sub, nombre: i ? x.nombre_en : x.nombre, foto: x.foto, desde, antes, pct, fin, quedan, ...(agotado ? { agotado } : {}), dias, ...(new Set(variantes.filter(v => !v.agotado).map(v => v.total)).size > 1 ? { varios: true } : {}), ...(r ? { nota: r } : {}) };
+    return { id: x.id, cat: x.cat, sub: x.sub, nombre: i ? x.nombre_en : x.nombre, foto: x.foto, vista: catalogo.vista(x.foto), desde, antes, pct, fin, quedan, ...(agotado ? { agotado } : {}), dias, ...(new Set(variantes.filter(v => !v.agotado).map(v => v.total)).size > 1 ? { varios: true } : {}), ...(r ? { nota: r } : {}) };
   };
 
   // Mezcla categorías para que no salga todo igual; primero las que ya miró

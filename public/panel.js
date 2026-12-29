@@ -20,7 +20,7 @@ function buscador() {
   return h('div.busca-panel', { role: 'search', onkeydown: e => { if (e.key === 'Escape') { caja.hidden = true; campo.value = ''; } } }, h('label.buscador', icono('buscar'), campo), caja);
 }
 
-const barra = salir => h('header.barra', h('span.panel-marca', h('img', { src: '/logo-barra.webp', alt: 'GROW Envíos', width: 213, height: 64 }), h('span.etiqueta', 'Panel')), salir && btn([icono('salir', 20), h('span', 'Salir')], async () => { await api('panel/salir', {}); entrar(); }, 'plano'));
+const barra = salir => h('header.barra', h('span.panel-marca', h('img', { src: '/logo.svg', alt: 'GROW Envíos', width: 951, height: 286 }), h('span.etiqueta', 'Panel')), salir && btn([icono('salir', 20), h('span', 'Salir')], async () => { await api('panel/salir', {}); entrar(); }, 'plano'));
 P.ir = (k, f = {}) => { vista = k; filtros = f; history.pushState({ vista, filtros: f }, '', '#' + k); window.scrollTo(0, 0); return P.pintar(); };
 P.salio = () => entrar();
 P.pintar = async () => {
@@ -33,7 +33,7 @@ P.pintar = async () => {
   } catch (e) { if (mio !== turno) return; if (e.codigo === 'ENTRA_PRIMERO') return entrar(); if (!e.codigo) console.error(e); x = [h('div.alerta', { role: 'alert' }, icono('alerta'), h('div.columna', h('span', textoError(e)), btn('Reintentar', () => P.pintar())))]; }
   if (mio !== turno) return;
   document.body.classList.add('sin-menu'); pintada = vista; buscadorPanel ||= buscador();
-  if (!app.querySelector('.vistas')) app.replaceChildren(barra(true), h('div.prueba', 'Modo de prueba: proveedores y pagos simulados.'), h('main', buscadorPanel, h('nav.vistas', { 'aria-label': 'Secciones' }, Object.entries(VISTAS).map(([k, n]) => h('button.opcion', { type: 'button', 'data-vista': k, onclick: () => P.ir(k) }, n))), h('div.contenido.columna')));
+  if (!app.querySelector('.vistas')) app.replaceChildren(barra(true), h('div.prueba', 'Modo de prueba: proveedores y pagos simulados.'), h('main.medio', buscadorPanel, h('nav.vistas', { 'aria-label': 'Secciones' }, Object.entries(VISTAS).map(([k, n]) => h('button.opcion', { type: 'button', 'data-vista': k, onclick: () => P.ir(k) }, n))), h('div.contenido.columna')));
   app.querySelector('.contenido').replaceChildren(...x.flat(Infinity).filter(Boolean)); marcar();
   if (!nueva) window.scrollTo(0, alto);
 };
@@ -44,7 +44,7 @@ function marcar() {
 function entrar() {
   document.body.classList.add('sin-menu'); pintada = null; turno++;
   const enviar = h('button.btn.principal.ancho', { type: 'submit' }, 'Entrar');
-  app.replaceChildren(h('main', h('div.entrada', h('img', { src: '/grow-envios-logo.png', alt: 'GROW Envíos', width: 951, height: 286 }), h('h1', 'Mi panel'),
+  app.replaceChildren(h('main', h('div.entrada', h('img', { src: '/logo.svg', alt: 'GROW Envíos', width: 951, height: 286 }), h('h1', 'Mi panel'),
     h('form', { onsubmit: async e => { e.preventDefault(); enviar.setAttribute('aria-busy', 'true'); try { await api('panel/entrar', Object.fromEntries(new FormData(e.target))); app.replaceChildren(); await P.pintar(); } catch (x) { error(x); enviar.removeAttribute('aria-busy'); } } },
       h('label.campo', 'Clave', h('input', { name: 'clave', type: 'password', required: true, autocomplete: 'current-password' })),
       h('label.campo', 'Código de 6 números de tu teléfono', h('input', { name: 'codigo', inputmode: 'numeric', pattern: '\\d{6}', maxlength: '6', required: true, autocomplete: 'one-time-code' })),

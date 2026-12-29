@@ -18,7 +18,7 @@ const persona = () => {
 };
 const cliente = persona(), otro = persona();
 
-for (const [ruta, e] of [['/', 200], ['/panel', 200], ['/p/cocina-1', 200], ['/carrito', 200], ['/no-existe', 404], ['/app.js', 200], ['/estilos.css', 200], ['/fotos/cocina-1.webp', 200], ['/api/no-existe', 404]]) { const r = await cliente(ruta); bien(r.estado === e, `${ruta} responde ${e}`, r.estado); }
+for (const [ruta, e] of [['/', 200], ['/panel', 200], ['/p/cocina-1', 200], ['/carrito', 200], ['/no-existe', 404], ['/app.js', 200], ['/estilos.css', 200], ['/fotos/cocina-1-400.webp', 200], ['/fotos/cocina-1-400.avif', 200], ['/logo.svg', 200], ['/api/no-existe', 404]]) { const r = await cliente(ruta); bien(r.estado === e, `${ruta} responde ${e}`, r.estado); }
 const portada = await cliente('/');
 bien(/default-src 'none'/.test(portada.h.get('content-security-policy') || '') && portada.h.get('x-frame-options') === 'DENY' && portada.h.get('x-robots-tag') === 'noindex', 'cabeceras de seguridad en la portada', [...portada.h.keys()]);
 const panelHtml = await cliente('/panel'); bien(/panel\.js/.test(panelHtml.j), '/panel muestra el panel');

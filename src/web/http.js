@@ -7,7 +7,7 @@ import { huella } from '../cripto.js';
 import { Fallo } from '../fallo.js';
 import { PAGINAS } from './paginas.js';
 
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 const SEGURIDAD = {
   'content-security-policy': CSP, 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY',
@@ -40,6 +40,7 @@ export function crearWeb({ cfg, cuentas, archivos, rutas, limite, despues }) {
   const publicos = new Map();
   for (const [ruta, c] of archivos) {
     const tipo = TIPOS[extname(ruta)] || 'application/octet-stream', escrito = /text|javascript|json|svg|manifest/.test(tipo); // fotos y letras ya vienen comprimidas
+    if (c.leer) { publicos.set(ruta, { tipo, leer: c.leer, get etag() { return `"${c.sello()}"`; } }); continue; }
     publicos.set(ruta, { c, tipo, etag: '"' + huella(c).slice(0, 20) + '"', ...(escrito ? { br: brotliCompressSync(c), gzip: gzipSync(c) } : {}) });
   }
   const acepta = q => /\bbr\b/.test(q.headers['accept-encoding'] || '') ? 'br' : /\bgzip\b/.test(q.headers['accept-encoding'] || '') ? 'gzip' : null;
@@ -88,9 +89,9 @@ export function crearWeb({ cfg, cuentas, archivos, rutas, limite, despues }) {
       if (q.method !== 'GET' && q.method !== 'HEAD') throw new Fallo(405, 'NO_PERMITIDO');
       const suelto = publicos.get(ruta), a = suelto || publicos.get(ruta === '/panel' ? '/panel.html' : '/index.html');
       if (suelto && q.headers['if-none-match'] === a.etag) { s.writeHead(304); return s.end(); }
-      const como = a.br && acepta(q);
+      const como = a.br && acepta(q), cuerpo = a.leer ? await a.leer() : a.c;
       s.writeHead(suelto || PAGINAS.test(ruta) ? 200 : 404, { 'content-type': a.tipo, etag: a.etag, 'cache-control': /^\/(fuentes|fotos)\//.test(ruta) ? 'public, max-age=604800' : 'no-cache', ...(como ? { 'content-encoding': como, vary: 'accept-encoding' } : {}) });
-      s.end(q.method === 'HEAD' ? undefined : como ? a[como] : a.c);
+      s.end(q.method === 'HEAD' ? undefined : como ? a[como] : cuerpo);
     } catch (e) {
       if (s.headersSent) return s.destroy();
       if (!(e instanceof Fallo)) { console.error(new Date().toISOString(), e.stack); return json(500, { error: 'FALLO_INTERNO' }); }

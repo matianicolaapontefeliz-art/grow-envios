@@ -1,5 +1,5 @@
 // El buscador con sugerencias. Está en todas las pantallas.
-import { h, icono } from '/comun.js';
+import { h, icono, imagen } from '/comun.js';
 import { E, t, ir, leer, guardar, traer, dinero } from '/base.js';
 
 export function buscador() {
@@ -29,7 +29,7 @@ export function buscador() {
       try {
         const r = await traer('sugerir', { q }); if (mio !== turno || caja.contains(document.activeElement)) return; // si ya está eligiendo, la lista no cambia debajo
         ver(r.corregida && opcion('buscar', r.corregida, () => buscarYa(r.corregida)), r.lugares.map(l => opcion('todo', l.nombre, () => abrir(`/c/${l.cat}/${l.sub}`))),
-          r.productos.map(p => opcion(h('img', { src: p.foto + '-c.webp', alt: '', width: 40, height: 40 }), p.nombre, () => abrir('/p/' + p.id), dinero(p.desde))), siempre);
+          r.productos.map(p => opcion(imagen(p.foto, { width: 40, height: 40 }), p.nombre, () => abrir('/p/' + p.id), dinero(p.desde))), siempre);
       } catch { if (mio === turno) ver(siempre); }
     }, 180);
   };

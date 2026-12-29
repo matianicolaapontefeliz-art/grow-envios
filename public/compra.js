@@ -1,5 +1,5 @@
 // Carrito y pago en 3 pasos: dirección, entrega y confirmación.
-import { h, api, nota, icono } from '/comun.js';
+import { h, api, nota, icono, imagen } from '/comun.js';
 import { E, t, par, a, ir, btn, irBoton, dinero, dia, leer, guardar, foto, vacio, migas, ponerCarrito, alCarrito, textoError, formulario, recordar, olvidar, pieLegal } from '/base.js';
 import { T } from '/textos.js';
 import { camposDireccion, dirigida } from '/direccion.js';
@@ -110,7 +110,7 @@ function pasoConfirmar(q, d) {
   return [etapas(2), h('h1', t('revisa')), h('div.dos', h('div.columna',
     bloque(t('seEnviaA'), '/pagar?paso=direccion', dirigida(d.direccion), (d.correo || E.yo?.correo) && h('p.gris', d.correo || E.yo.correo)),
     bloque(t('entrega'), '/pagar?paso=entrega', llegada(q)),
-    bloque(t('tusProductos'), '/carrito', q.lineas.map(l => h('div.articulo', h('span.foto.miniatura', h('img', { src: l.foto + '-c.webp', alt: '' })), h('span', `${l.c} × ${l.nombre} · ${l.variante}`)))),
+    bloque(t('tusProductos'), '/carrito', q.lineas.map(l => h('div.articulo', h('span.foto.miniatura', imagen(l.foto)), h('span', `${l.c} × ${l.nombre} · ${l.variante}`)))),
     bloque(t('pagoPrueba'), null, h('p.gris', t('pagoPruebaT')), h('div', { role: 'radiogroup', 'aria-label': t('pagoPrueba') }, simular))),
     h('div.columna.lado', h('div.tarjeta', desglose(q)), barraTotal(q.total, q.moneda, btn(t('confirmarPedido'), confirmar, 'principal.ancho')), a('a.enlace', '/pagar?paso=entrega', t('volverPaso'))))];
 }

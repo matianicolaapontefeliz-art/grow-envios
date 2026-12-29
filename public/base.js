@@ -1,5 +1,5 @@
 // Lo que comparten todas las pantallas: datos, textos, dinero, navegación, tarjetas y listas.
-import { h, api, nota, fecha, fechaHora, icono, boton } from '/comun.js';
+import { h, api, nota, fecha, fechaHora, icono, boton, imagen } from '/comun.js';
 import { T, ESTADOS, ERRORES } from '/textos.js';
 
 export const guardar = (k, v) => { try { localStorage.setItem('ge-' + k, JSON.stringify(v)); } catch { /* sin espacio: se sigue sin guardar */ } };
@@ -33,7 +33,9 @@ export function alCarrito(v, c = 1) { const l = E.carrito.map(x => ({ ...x })), 
 
 export const vacio = (dibujo, titulo, ayuda, ...acciones) => h('div.vacio', h('div.marco-icono', icono(dibujo, 40)), h('h2', titulo), ayuda && h('p', ayuda), ...acciones);
 export const etiqueta = e => h('span.etiqueta' + (['entregado', 'enviado', 'reparto', 'pagado', 'reembolsada', 'aprobada'].includes(e) ? '.bien' : ['perdido', 'retenido'].includes(e) ? '.mal' : ''), estado(e));
-export const foto = (ruta, alt = '', extra = {}) => h('span.foto', h('img', { src: ruta + '-c.webp', alt, width: 400, height: 400, loading: 'lazy', ...extra }));
+export const foto = (ruta, alt = '', extra = {}) => h('span.foto', imagen(ruta, { alt, loading: 'lazy', ...extra }));
+// Cuánto ocupa una tarjeta en cada pantalla (8, 6, 5, 3 o 2 columnas): con esto se elige qué medida de foto bajar
+export const TARJETA = '(min-width:3000px) 11.5vw, (min-width:2000px) 15vw, (min-width:1024px) 18vw, (min-width:600px) 30vw, 45vw';
 
 // Ruta visible para volver: Inicio › Cocina › Ollas. El último es donde estás.
 export const migas = (...pasos) => h('nav.migas', { 'aria-label': t('estasEn') }, h('ol', [[t('inicio'), '/'], ...pasos].map(([texto, ruta], k, l) => h('li', k === l.length - 1 ? h('span', { 'aria-current': 'page' }, texto) : a('a', ruta, texto)))));
@@ -81,7 +83,7 @@ export const estrellas = r => h('span.estrellas', icono('estrella', 16), h('span
 /* ───── Tarjeta de producto ───── */
 export function ficha(p, k = 9) {
   return a('a.ficha' + (p.agotado ? '.sin' : ''), '/p/' + p.id,
-    h('span.foto', h('img', { src: p.foto + '-c.webp', alt: '', width: 400, height: 400, loading: k < 3 ? 'eager' : 'lazy' }), // solo las que se ven al abrir: el resto no compite con ellas
+    h('span.foto', imagen(p.foto, { vista: p.vista, sizes: TARJETA, loading: k < 3 ? 'eager' : 'lazy' }), // solo las que se ven al abrir: el resto no compite con ellas
       p.pct && h('b.rebaja', `−${p.pct}%`), p.agotado && h('span.sello', t('agotado'))),
     h('span.nombre', p.nombre),
     p.nota && estrellas(p.nota),

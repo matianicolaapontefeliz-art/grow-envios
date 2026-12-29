@@ -30,7 +30,7 @@ function marco() {
   const conBusca = !/^\/(pagar|pasarela)/.test(r), nuevos = E.yo ? sinLeer() : 0;
   if (!cajaBusca?.contains(document.activeElement)) cajaBusca = buscador();
   app.replaceChildren(
-    h('header.barra' + (conBusca ? '.con-busca' : ''), a('a.logo-barra', '/', h('img', { src: '/logo-barra.webp', alt: 'GROW Envíos', width: 213, height: 64 })),
+    h('header.barra' + (conBusca ? '.con-busca' : ''), a('a.logo-barra', '/', h('img', { src: '/logo.svg', alt: 'GROW Envíos', width: 951, height: 286 })),
       h('nav.arriba-nav', { 'aria-label': t('menu') }, MENU.map(menu)),
       conBusca && cajaBusca,
       h('div.pais', icono('mundo', 20), h('select', { 'aria-label': t('enviarA'), onchange: async e => { await cargarTienda(e.target.value); ponerCarrito(E.carrito); pintar(); } }, E.tienda.paises.map(p => h('option', { value: p.codigo, selected: p.codigo === E.tienda.pais.codigo }, p.nombre)))),
@@ -60,11 +60,12 @@ const RUTAS = [
   [/^\/legal\/(envios|terminos|privacidad|devoluciones|creditos)$/, m => legal(m[1])],
 ];
 const esqueleto = r => /^\/(buscar|c\/)/.test(r) ? [h('div.esq.alto-2.corto'), h('div.rejilla', [1, 2, 3, 4].map(() => h('div.esq.cuadrado')))] : r.startsWith('/p/') ? [h('div.esq.alto-1.corto'), h('div.esq.cuadrado.limite'), h('div.esq.alto-2')] : r === '/' ? null : [h('div.esq.alto-2.corto'), h('div.esq.alto-3'), h('div.esq.alto-3')];
+const MEDIAS = /^\/(carrito|pagar|favoritos)/; // carrito y pago: más anchas que un formulario, sin estirarse de lado a lado
 const ANGOSTAS = /^\/(entrar|encontrar|cuenta|pedidos$|pasarela|legal|ayuda|contacto|avisos|rastreo|devoluciones|direcciones)/;
 let turno = 0, pintada = '', sesion;
 async function pintar() {
   const r = location.pathname, mio = ++turno, nueva = r !== pintada, alto = scrollY; let x;
-  const clase = 'main' + (ANGOSTAS.test(r) ? '.angosto' : '');
+  const clase = 'main' + (ANGOSTAS.test(r) ? '.angosto' : MEDIAS.test(r) ? '.medio' : '');
   if (nueva && esqueleto(r)) { principal = h(clase, { 'aria-busy': 'true' }, esqueleto(r)); marco(); }
   if (!/^\/($|buscar|categorias|c\/)/.test(r)) await sesion; // la portada y las listas no necesitan saber quién eres para mostrarse
   if (mio !== turno) return;

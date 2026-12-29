@@ -28,10 +28,10 @@ tecnologia-3|Cargador inalámbrico plano|1090|380|Potencia|10 W,15 W:300|18|30|D
 tecnologia-4|Adaptador USB con red|1290|460|Entrada|USB-A,USB-C:150|18|30|Suma tres puertos USB y una entrada de cable de internet.
 tecnologia-5|Soporte de teléfono para carro|980|330|Base|Ventosa,Rejilla de aire|16|28|Brazo que se alarga y pinza que se abre con una mano.
 tecnologia-6|Trípode de bolsillo|720|230|Incluye|Solo trípode,Con pinza de teléfono:220|16|28|Patas que se estiran. Para fotos en grupo sin que falte nadie.
-mascotas-1|Casita acolchada para gatos|1990|790|Tamaño|Mediana,Grande:500|22|36|Forma de tienda, con cojín suelto que se puede lavar.
+mascotas-1|Casita acolchada para gatos|1990|790|Tamaño|Mediana,Grande:500|22|36|Suave por dentro y por fuera, con patas de madera. Por arriba sirve de banquito.
 mascotas-2|Rascador con camita|2450|1020|Alto|50 cm,70 cm:600|24|38|Poste de sisal y nido arriba para dormir mirando todo.
 mascotas-3|Plato para comer despacio|690|220|Tamaño|Pequeño,Grande:200|18|30|Las formas de adentro hacen que tu perro mastique con más calma.
-mascotas-4|Transportadora con ruedas|4650|1980|Peso máximo|8 kg,12 kg:700|26|40|Ventanas de malla, asa que se alarga y ruedas para el aeropuerto.
+mascotas-4|Transportadora con ruedas|4650|1980|Peso máximo|8 kg,12 kg:700|26|40|Ventanas de malla, correa para el hombro y ruedas para el aeropuerto.
 mascotas-5|Juguetes para morder|590|190|Paquete|2 piezas,4 piezas:450|16|28|Un aro y una pesa de goma con puntas blandas.
 mascotas-6|Torre para gatos|5900|2700|Color|Gris|30|45|Cueva abajo, dos pisos y postes para afilar las uñas.
 deportes-1|Colchoneta de flores|1190|410|Grosor|4 mm,6 mm:250|20|34|Superficie que agarra y se enrolla fácil. Para yoga o estirarte.

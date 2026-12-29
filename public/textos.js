@@ -3,7 +3,7 @@ export const T = {
   lema: ['Compra fácil. Te llega a casa.', 'Shop easy. It arrives at your door.'],
   demo: ['Modo de prueba: no se cobra ni se envía nada.', 'Demo mode: nothing is charged or shipped.'],
   inicio: ['Inicio', 'Home'], buscar: ['Buscar', 'Search'], carrito: ['Carrito', 'Cart'], pedidos: ['Pedidos', 'Orders'], cuenta: ['Cuenta', 'Account'], menu: ['Menú', 'Menu'],
-  enviarA: ['Enviar a', 'Ship to'], desde: ['desde', 'from'], volver: ['Volver', 'Back'], seguir: ['Ver productos', 'See products'], quitar: ['Quitar', 'Remove'], cerrar: ['Cerrar', 'Close'],
+  enviarA: ['Enviar a', 'Ship to'], desde: ['desde', 'from'], volver: ['Volver', 'Back'], seguir: ['Ver productos', 'See products'], quitar: ['Quitar', 'Remove'], cerrar: ['Cerrar', 'Close'], ampliar: ['Ampliar', 'Zoom'],
 
   // Navegación y listas
   estasEn: ['Estás en', 'You are in'], verMas: ['Ver más productos', 'Show more items'], mostrandoDe: ['Mostrando resultados de «{q}»', 'Showing results for “{q}”'], parecidosA: ['No hay nada exacto con «{q}». Esto es lo más parecido.', 'No exact match for “{q}”. These are the closest.'],

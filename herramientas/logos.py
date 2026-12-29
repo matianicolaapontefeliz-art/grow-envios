@@ -1,4 +1,5 @@
-# Prepara el logo y los iconos de GROW Envíos a partir del logo original de Marco.
+# Prepara los iconos en PNG (iPhone y Android los exigen así) a partir del logo original de Marco.
+# El logo y el icono que usa la app son SVG y los dibuja herramientas/logo.py
 # Uso: python herramientas/logos.py   (lee herramientas/logo-original.png)
 import os
 from PIL import Image
@@ -11,8 +12,6 @@ im = Image.open(os.path.join(AQUI, 'logo-original.png')).convert('RGBA')
 # El archivo trae una línea de código suelta arriba (no es parte del logo): se borra esa franja
 im.paste((0, 0, 0, 0), (0, 0, im.width, 40))
 logo = im.crop(im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox())
-logo.save(os.path.join(P, 'grow-envios-logo.png'), optimize=True)
-logo.resize((round(logo.width * 64 / logo.height), 64), Image.LANCZOS).save(os.path.join(P, 'logo-barra.webp'), quality=90, method=6)
 
 # El icono son las barras y la flecha: todo lo que está antes del primer hueco ancho
 alfa = logo.getchannel('A')
@@ -34,7 +33,6 @@ def cuadro(lado, parte):  # marca centrada en un cuadrado blanco; 'parte' = cuá
     c.alpha_composite(m, ((S - m.width) // 2, (S - m.height) // 2))
     return c.resize((lado, lado), Image.LANCZOS)
 
-cuadro(1024, 0.72).save(os.path.join(P, 'grow-envios-icono.png'), optimize=True)
 for t in (64, 180, 192, 512):
     cuadro(t, 0.72).save(os.path.join(P, 'iconos', f'icono-{t}.png'), optimize=True)
 cuadro(512, 0.56).save(os.path.join(P, 'iconos', 'icono-recortable.png'), optimize=True)

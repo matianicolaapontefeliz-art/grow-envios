@@ -1,12 +1,12 @@
 // Categorías y listas de productos con filtros. Los filtros y los conteos los calcula el servidor.
-import { h, icono } from '/comun.js';
+import { h, icono, imagen } from '/comun.js';
 import { E, t, a, anotar, dinero, categoria, migas, traer, rejilla, cuantosVer, ficha, vacio, btn, irBoton, pieLegal, error } from '/base.js';
 
 // Todas las categorías y subcategorías en una sola pantalla: cualquiera queda a 2 toques del inicio
 export function categorias() {
   return [migas([t('categorias')]), h('h1', t('categorias')),
     h('div.todas-categorias', E.tienda.categorias.map(c => h('section.tarjeta.cat-tarjeta',
-      a('a.cat-cabeza', '/c/' + c.id, h('span.foto', h('img', { src: `/fotos/cat-${c.id}.webp`, alt: '', width: 56, height: 56, loading: 'lazy' })), h('h2', c.nombre), icono('derecha', 20)),
+      a('a.cat-cabeza', '/c/' + c.id, h('span.foto', imagen(`/fotos/cat-${c.id}`, { width: 56, height: 56, loading: 'lazy' })), h('h2', c.nombre), icono('derecha', 20)),
       h('div.subs', c.subs.map(s => a('a.opcion', `/c/${c.id}/${s.id}`, s.nombre)))))),
     pieLegal()];
 }

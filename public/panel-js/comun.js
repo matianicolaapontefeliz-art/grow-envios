@@ -1,5 +1,5 @@
 // Piezas que comparten las secciones del panel.
-import { h, api, nota, icono, boton } from '/comun.js';
+import { h, api, nota, icono, boton, imagen } from '/comun.js';
 import { ESTADOS, PROBLEMAS } from '/textos.js';
 export { h, api, nota, icono };
 
@@ -20,7 +20,7 @@ export const hacer = async (ruta, cuerpo, ok = 'Listo') => { await api('panel/' 
 export const tabla = (cabeza, filas) => h('div.tabla', h('table', h('thead', h('tr', cabeza.map(x => h('th', x)))), h('tbody', filas.map(f => h('tr', f.map((x, k) => h('td', { 'data-nombre': cabeza[k] }, h('span', x))))))));
 export const sello = (texto, clase = '') => h('span.etiqueta' + (clase && '.' + clase), texto);
 export const plegable = (titulo, extra, ...dentro) => h('details.tarjeta', extra, h('summary', titulo, icono('abajo')), h('div.columna', dentro));
-export const miniatura = foto => h('span.foto.miniatura', h('img', { src: foto + '-c.webp', alt: '', loading: 'lazy' }));
+export const miniatura = foto => h('span.foto.miniatura', imagen(foto, { loading: 'lazy' }));
 export const consulta = f => new URLSearchParams(Object.entries(f).filter(([, v]) => v !== '' && v != null)).toString();
 export const selector = (nombre, valor, opciones, cambia) => h('label.campo', nombre, h('select', { onchange: e => cambia(e.target.value) }, opciones.map(([v, t]) => h('option', { value: v, selected: v === valor }, t))));
 export const campoBusca = (texto, valor, cambia) => { let reloj; return h('input', { type: 'search', placeholder: texto, 'aria-label': texto, value: valor, autocomplete: 'off', oninput: e => { clearTimeout(reloj); const v = e.target.value; reloj = setTimeout(() => cambia(v), 250); } }); };
