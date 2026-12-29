@@ -1,9 +1,9 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Lo publicado es la rama `mejoras`; la rama `estructura` está **solo en esta computadora**. Las mejoras de más abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+Lo publicado es la rama `estructura` (29/12, versión 16fa8c93, con permiso de Marco), subida también a GitHub. La versión publicada anterior es dbace416: para volver a ella, `npx wrangler rollback dbace416-37d4-4b66-92f9-c40e07290358`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
-## Estructura nueva (rama `estructura`, sin publicar y sin subir a GitHub)
+## Estructura nueva (rama `estructura`, publicada en modo demo)
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de estructura` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-estructura`.
 - [x] Análisis con los 15 problemas principales en `ANALISIS.md`. Los 15 están atendidos.
 - [x] Organización: 10 categorías con subcategorías, ruta para volver, buscador y el mismo menú en todas las pantallas. Toda pantalla importante queda a 2 toques o menos.
@@ -45,7 +45,10 @@ Los segundos son de pruebas automáticas en esta computadora: sirven para compar
 - [ ] Cobro, proveedores, transportista y correos reales: siguen simulados. Sin correo no se recupera una contraseña.
 - [ ] Poner el correo o WhatsApp de contacto en Panel > Ajustes.
 - [ ] Con 10,000 productos solo se midió la versión de la computadora, no la de Cloudflare.
-- [ ] Al publicar habrá que repetir las pruebas en la tienda publicada.
+- [x] Tienda publicada probada como cliente: buscar, comprar sin cuenta, cancelar y borrar los datos de prueba. 17 de 17.
+- [x] Antes de publicar se probó en local que una base de la versión anterior conserva su cuenta, pedido y favoritos.
+- [ ] Entrar al panel en la tienda publicada: solo se comprobó que está cerrado sin clave.
+- [ ] Velocidad de la tienda publicada en celular simulado: el inicio dio 3.06, 1.76 y 2.42 s, y el producto 2.52, 2.31 y 2.40 s. La meta es menos de 2.5 s siempre.
 
 ## Mejoras para calidad profesional (rama `mejoras`)
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de mejoras` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-mejoras`.
