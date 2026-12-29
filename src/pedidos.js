@@ -11,15 +11,21 @@ import { PAISES, limpiarDireccion } from './paises.js';
 
 const DIA = 864e5, HORA = 36e5;
 const MOTIVOS = ['danado', 'distinto', 'talla', 'arrepentido', 'no_llego'];
-const AVANCE = ['pendiente', 'confirmado', 'enviado', 'aduana', 'entregado'];
-const DE_PROVEEDOR = { recibido: 'confirmado', enviado: 'enviado', aduana: 'aduana', entregado: 'entregado' };
+const AVANCE = ['pendiente', 'confirmado', 'enviado', 'en_pais', 'aduana', 'reparto', 'entregado'];
+const DE_PROVEEDOR = { recibido: 'confirmado', enviado: 'enviado', en_pais: 'en_pais', aduana: 'aduana', reparto: 'reparto', entregado: 'entregado' };
+export const EN_CAMINO = ['enviado', 'en_pais', 'aduana', 'reparto'];
+const PROBLEMAS = ['no_llega', 'danado', 'incompleto', 'cobro', 'otro'];
+const DEMORAS = ['Aduanas pidió revisar los documentos del envío', 'El vuelo de carga cambió de fecha', 'Hay mucha carga por la temporada'];
 
-export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avisar, registrar }) {
+export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avisar, registrar, ofertas }) {
   const ahora = () => cfg.ahora(), enCurso = new Set();
   const pedido = n => b.uno('SELECT * FROM pedidos WHERE numero=?', n) || (() => { throw new Fallo(404, 'NO_EXISTE'); })();
   const paquetes = n => b.todos('SELECT * FROM paquetes WHERE pedido=? ORDER BY grupo', n);
   const ref = q => `GE-${q.pedido}-${q.id}`;
   const paso = (n, estado) => b.hacer('INSERT OR IGNORE INTO pasos VALUES(?,?,?)', n, estado, ahora());
+  // Línea de tiempo de cada paquete: qué pasó, cuándo y dónde ("tipo|ciudad"; @destino = ciudad del cliente)
+  const huella = (q, etapa, lugar, cuando = ahora()) => b.hacer('INSERT OR IGNORE INTO rastro VALUES(?,?,?,?)', q, etapa, cuando, lugar);
+  const rutaDe = (q, pais) => prov.dar(q.proveedor)?.atiende(pais)?.ruta || [];
   const poner = (n, estado) => { b.hacer('UPDATE pedidos SET estado=? WHERE numero=?', estado, n); paso(n, estado); };
   const problema = (n, q, tipo, detalle) => b.hacer('INSERT INTO problemas VALUES(?,?,?,?,?,?,NULL) ON CONFLICT(clave) DO UPDATE SET detalle=excluded.detalle, resuelto=NULL', `${n}:${q || 0}:${tipo}`, n, q, tipo, detalle, ahora());
   const resolver = (n, q, ...tipos) => { for (const t of tipos) b.hacer('UPDATE problemas SET resuelto=? WHERE clave=? AND resuelto IS NULL', ahora(), `${n}:${q || 0}:${t}`); };
@@ -34,7 +40,7 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
     if (!vivos.length) { const devuelto = b.uno('SELECT COALESCE(SUM(monto),0) s FROM reembolsos WHERE pedido=?', n).s; if (devuelto >= p.total) poner(n, 'cancelado'); return; }
     if (vivos.every(q => q.estado === 'entregado')) { if (p.estado !== 'entregado') { b.hacer('UPDATE pedidos SET entregado=? WHERE numero=?', ahora(), n); poner(n, 'entregado'); } return; }
     const i = Math.min(...vivos.map(q => Math.max(0, AVANCE.indexOf(q.estado === 'perdido' ? 'enviado' : q.estado))));
-    poner(n, ['pagado', 'preparando', 'enviado', 'aduana', 'enviado'][i]);
+    poner(n, ['pagado', 'preparando', 'enviado', 'en_pais', 'aduana', 'reparto', 'entregado'][i]);
   }
 
   // ───── Compra ─────
@@ -47,9 +53,10 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
     const correo = cripto.abrir(b.uno('SELECT datos FROM clientes WHERE id=?', cli).datos).correo;
     return b.trato(() => {
       const n = b.uno('SELECT COALESCE(MAX(numero),1000)+1 n FROM pedidos').n, sesion = pagos.crearSesion();
-      b.hacer('INSERT INTO pedidos(numero,cliente_id,clave,pais,moneda,idioma,cambio,estado,lineas,contacto,dir_idx,desglose,plan,total,tasa,comision,creado) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', n, cli, clave, p.codigo, p.moneda, p.idioma, p.cambio, 'por_pagar', JSON.stringify(q.lineas), cripto.cifrar({ ...direccion, correo }), cripto.indice(`${p.codigo}|${direccion.calle}|${direccion.postal || direccion.ciudad}`), JSON.stringify({ productos: q.productos, envio: q.envio, aduana: q.aduana, impuesto: q.impuesto, comision: q.comision, total: q.total }), JSON.stringify({ gananciaPrevista: x.gananciaUsd }), q.total, x.tasa, x.comision, ahora());
+      b.hacer('INSERT INTO pedidos(numero,cliente_id,clave,pais,moneda,idioma,cambio,estado,lineas,contacto,dir_idx,desglose,plan,total,tasa,comision,creado) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', n, cli, clave, p.codigo, p.moneda, p.idioma, p.cambio, 'por_pagar', JSON.stringify(q.lineas), cripto.cifrar({ ...direccion, correo }), cripto.indice(`${p.codigo}|${direccion.calle}|${direccion.postal || direccion.ciudad}`), JSON.stringify({ productos: q.productos, ...(q.descuento ? { descuento: q.descuento } : {}), envio: q.envio, aduana: q.aduana, impuesto: q.impuesto, comision: q.comision, total: q.total }), JSON.stringify({ gananciaPrevista: x.gananciaUsd }), q.total, x.tasa, x.comision, ahora());
       x.plan.forEach((k, i) => b.hacer('INSERT INTO paquetes(pedido,grupo,proveedor,lineas,estado,llega_min,llega_max,costo,aduana,parte) VALUES(?,?,?,?,?,?,?,?,?,?)', n, i + 1, k.proveedor, JSON.stringify(k.lineas.map(l => ({ v: l.v, sku: l.sku, c: l.c, cat: l.cat, peso: l.peso, costo: l.costo }))), 'pendiente', ahora() + k.dias[0] * DIA, ahora() + k.dias[1] * DIA, k.mercancia + k.envio, k.aduana, k.parte));
       b.hacer('INSERT INTO pagos(sesion,pedido,monto,moneda,estado) VALUES(?,?,?,?,?)', sesion, n, q.total, p.moneda, 'esperando');
+      for (const l of q.lineas) if (l.oferta) ofertas.usar(n, l.oferta.id, l.oferta.unidades); // cuenta para el límite
       paso(n, 'por_pagar');
       return { numero: n, sesion };
     });
@@ -94,7 +101,9 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
       return { numero: p.numero };
     });
   }
-  function despachar(n) { poner(n, 'pagado'); avisar(pedido(n), 'pagado'); for (const q of paquetes(n)) programar('enviar', q.id); }
+  function despachar(n) { poner(n, 'pagado'); avisar(pedido(n), 'pagado'); for (const q of paquetes(n)) { huella(q.id, 'confirmado', 'tienda|'); programar('enviar', q.id); } }
+  // Lo más que se puede pagar por un paquete sin perder más de lo que ya se aceptó al venderlo
+  const tope = (q, p) => Math.max(precios.neto(q.parte, p.tasa, p.cambio), q.costo + q.aduana);
 
   // ───── Crear el pedido en el proveedor ─────
   const intento = q => { b.hacer('INSERT OR IGNORE INTO intentos(ref,paquete,proveedor) VALUES(?,?,?)', `${ref(q)}@${q.proveedor}`, q.id, q.proveedor); return b.uno('SELECT * FROM intentos WHERE ref=?', `${ref(q)}@${q.proveedor}`); };
@@ -111,7 +120,7 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
       const nuevas = ls.map(l => { const o = precios.opciones(pais, l, usados).find(y => y.proveedor === c.id); return o && { ...l, sku: o.sku, costo: o.costo }; });
       if (!nuevas.every(Boolean)) continue;
       const k = costoCon(p, c.id, nuevas);
-      if (k.total > precios.neto(q.parte, p.tasa, p.cambio)) { retener(q, 'perdida', `${porque}. El respaldo, ${c.nombre}, te haría perder dinero`); return true; }
+      if (k.total > tope(q, p)) { retener(q, 'perdida', `${porque}. El respaldo, ${c.nombre}, te haría perder dinero`); return true; }
       b.hacer('UPDATE paquetes SET proveedor=?, lineas=?, costo=?, aduana=?, llega_min=?, llega_max=? WHERE id=?', c.id, JSON.stringify(nuevas), k.mercancia + k.envio, k.aduana, ahora() + k.dias[0] * DIA, ahora() + k.dias[1] * DIA, q.id);
       registrar('sistema', 'respaldo', `Pedido #${q.pedido}: ${porque}. Pasa a ${c.nombre}`);
       programar('enviar', q.id);
@@ -130,15 +139,16 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
         if (!i.dudoso) { // antes de pedir: ¿sigue habiendo, y al mismo precio?
           const o = await prov.llamar(q.proveedor, 'ofertas', ls.map(l => l.sku));
           if (ls.some(l => !(o[l.sku]?.existencia >= l.c))) throw Object.assign(new Error('Producto agotado'), { tipo: 'agotado' });
-          if (costoCon(p, q.proveedor, ls.map(l => ({ ...l, costo: o[l.sku].costo }))).total > precios.neto(q.parte, p.tasa, p.cambio)) throw Object.assign(new Error('El proveedor subió el precio'), { tipo: 'caro' });
+          if (costoCon(p, q.proveedor, ls.map(l => ({ ...l, costo: o[l.sku].costo }))).total > tope(q, p)) throw Object.assign(new Error('El proveedor subió el precio'), { tipo: 'caro' });
           b.hacer('UPDATE intentos SET dudoso=1 WHERE ref=?', i.ref); // por si se apaga a mitad de camino
         }
         if (b.uno('SELECT estado FROM paquetes WHERE id=?', id).estado !== 'pendiente') return;
-        const r = await prov.llamar(q.proveedor, 'crear', { ref: ref(q), lineas: ls.map(l => ({ sku: l.sku, c: l.c })), direccion });
+        const r = await prov.llamar(q.proveedor, 'crear', { ref: ref(q), lineas: ls.map(l => ({ sku: l.sku, c: l.c })), direccion, pais: p.pais });
         b.trato(() => {
           b.hacer("UPDATE intentos SET resultado='creado', veces=veces+1 WHERE ref=?", i.ref);
           b.hacer("UPDATE paquetes SET estado=CASE estado WHEN 'cancelando' THEN 'cancelando' ELSE 'confirmado' END, ref=? WHERE id=?", r.id, id);
           terminar('enviar', id); resolver(q.pedido, id, 'envio', 'dudoso', 'agotado', 'perdida');
+          huella(id, 'preparando', 'almacen|' + (rutaDe(q, p.pais)[0] || ''));
           recalcular(q.pedido); if (b.uno('SELECT estado FROM paquetes WHERE id=?', id).estado === 'confirmado') avisar(pedido(q.pedido), 'preparando');
         });
       } catch (e) {
@@ -203,28 +213,84 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
   }
 
   // ───── Seguimiento, atrasos, pérdidas y vencidos ─────
+  // Marca un paquete como atrasado, con el motivo y la nueva fecha
+  function atrasar(q, motivo, nueva) {
+    b.hacer('UPDATE paquetes SET atrasado=1 WHERE id=?', q.id);
+    b.hacer('INSERT INTO atrasos VALUES(?,?,?,?) ON CONFLICT(paquete) DO UPDATE SET motivo=excluded.motivo, nueva=excluded.nueva, cuando=excluded.cuando', q.id, motivo, nueva, ahora());
+    problema(q.pedido, q.id, 'atraso', motivo); avisar(pedido(q.pedido), 'atraso', { clave: 'atraso:' + q.id, motivo, fecha: nueva });
+  }
+  // Pregunta a un proveedor (o transportista) cómo va un paquete y anota lo nuevo
+  async function seguir(q) {
+    let r; try { r = await prov.llamar(q.proveedor, 'consultar', ref(q)); } catch { return; }
+    if (!r) return problema(q.pedido, q.id, 'envio', 'El proveedor dice que no tiene este pedido');
+    if (r.estado === 'cancelado') return retener(q, 'agotado', 'El proveedor canceló el pedido. Reintenta o reembolsa.');
+    const nuevo = DE_PROVEEDOR[r.estado], actual = b.uno('SELECT * FROM paquetes WHERE id=?', q.id);
+    const avanza = nuevo && (actual.estado === 'perdido' ? nuevo === 'entregado' : AVANCE.indexOf(nuevo) > AVANCE.indexOf(actual.estado));
+    b.trato(() => {
+      if (r.url && /^https:\/\//.test(r.url)) b.hacer('INSERT INTO enlaces_rastreo VALUES(?,?) ON CONFLICT(paquete) DO UPDATE SET url=excluded.url', q.id, String(r.url).slice(0, 500));
+      if (r.motivo && r.nuevaFecha && nuevo !== 'entregado' && b.uno('SELECT motivo FROM atrasos WHERE paquete=?', q.id)?.motivo !== r.motivo) atrasar(actual, String(r.motivo).slice(0, 200), +r.nuevaFecha);
+      if (!avanza) return;
+      for (const e of r.eventos || []) if (AVANCE.includes(e.paso)) huella(q.id, e.paso, String(e.lugar || '').slice(0, 80), +e.cuando || ahora());
+      huella(q.id, nuevo, '');
+      b.hacer('UPDATE paquetes SET estado=?, guia=?, transportista=? WHERE id=?', nuevo, r.guia, r.transportista, q.id);
+      if (nuevo === 'entregado') resolver(q.pedido, q.id, 'atraso', 'perdido');
+      recalcular(q.pedido); if (nuevo !== 'confirmado') avisar(pedido(q.pedido), nuevo, { clave: `${nuevo}:${q.id}`, guia: r.guia });
+    });
+  }
   async function sincronizar() {
-    for (const q of b.todos("SELECT * FROM paquetes WHERE estado IN ('confirmado','enviado','aduana','perdido')")) {
-      let r; try { r = await prov.llamar(q.proveedor, 'consultar', ref(q)); } catch { continue; }
-      if (!r) { problema(q.pedido, q.id, 'envio', 'El proveedor dice que no tiene este pedido'); continue; }
-      if (r.estado === 'cancelado') { retener(q, 'agotado', 'El proveedor canceló el pedido. Reintenta o reembolsa.'); continue; }
-      const nuevo = DE_PROVEEDOR[r.estado];
-      if (!nuevo || (q.estado === 'perdido' ? nuevo !== 'entregado' : AVANCE.indexOf(nuevo) <= AVANCE.indexOf(q.estado))) continue;
-      b.trato(() => {
-        b.hacer('UPDATE paquetes SET estado=?, guia=?, transportista=? WHERE id=?', nuevo, r.guia, r.transportista, q.id);
-        if (nuevo === 'entregado') resolver(q.pedido, q.id, 'atraso', 'perdido');
-        recalcular(q.pedido); if (nuevo !== 'confirmado') avisar(pedido(q.pedido), nuevo, { clave: `${nuevo}:${q.id}`, guia: r.guia });
-      });
-    }
+    for (const q of b.todos("SELECT * FROM paquetes WHERE estado IN ('confirmado','enviado','en_pais','aduana','reparto','perdido')")) await seguir(q);
   }
   function revisarTiempos() {
-    for (const q of b.todos("SELECT * FROM paquetes WHERE estado IN ('pendiente','confirmado','enviado','aduana')")) {
-      const p = pedido(q.pedido); if (['por_pagar', 'revision', 'vencido', 'cancelado'].includes(p.estado) || ahora() <= q.llega_max) continue;
-      if (ahora() > q.llega_max + cfg.diasPerdido * DIA && ['enviado', 'aduana'].includes(q.estado)) {
+    for (const q of b.todos("SELECT * FROM paquetes WHERE estado IN ('pendiente','confirmado','enviado','en_pais','aduana','reparto')")) {
+      const p = pedido(q.pedido); if (['por_pagar', 'revision', 'vencido', 'cancelado'].includes(p.estado)) continue;
+      const fecha = Math.max(q.llega_max, b.uno('SELECT nueva FROM atrasos WHERE paquete=?', q.id)?.nueva ?? 0); if (ahora() <= fecha) continue;
+      if (ahora() > fecha + cfg.diasPerdido * DIA && EN_CAMINO.includes(q.estado)) {
         b.hacer("UPDATE paquetes SET estado='perdido' WHERE id=?", q.id); resolver(q.pedido, q.id, 'atraso'); problema(q.pedido, q.id, 'perdido', 'Lleva demasiado sin llegar. Reenvía o reembolsa.'); avisar(p, 'perdido', { clave: 'perdido:' + q.id });
-      } else if (!q.atrasado) { b.hacer('UPDATE paquetes SET atrasado=1 WHERE id=?', q.id); problema(q.pedido, q.id, 'atraso', 'Pasó la fecha prometida'); avisar(p, 'atraso', { clave: 'atraso:' + q.id }); }
+      } else if (!q.atrasado) atrasar(q, 'Pasó la fecha prometida y el transportista aún no confirma la llegada', ahora() + 5 * DIA);
     }
     for (const p of b.todos("SELECT * FROM pedidos WHERE estado='por_pagar' AND creado<?", ahora() - cfg.horasSinPagar * HORA)) { poner(p.numero, 'vencido'); b.hacer("UPDATE paquetes SET estado='cancelado' WHERE pedido=?", p.numero); }
+  }
+
+  // ───── Lo que el cliente puede hacer mientras espera ─────
+  const paqueteDe = (n, id) => b.uno('SELECT * FROM paquetes WHERE id=? AND pedido=?', id, n) || (() => { throw new Fallo(404, 'NO_EXISTE'); })();
+  const RECIBIBLE = [...EN_CAMINO, 'entregado', 'perdido'];
+  function recibi(n, id) {
+    const q = paqueteDe(n, id); if (!RECIBIBLE.includes(q.estado)) throw new Fallo(409, 'ESTADO_INVALIDO');
+    b.trato(() => {
+      b.hacer('INSERT OR IGNORE INTO recibidos VALUES(?,?)', q.id, ahora());
+      if (q.estado === 'entregado') return;
+      b.hacer("UPDATE paquetes SET estado='entregado' WHERE id=?", q.id); huella(q.id, 'entregado', 'destino|@destino');
+      resolver(n, q.id, 'atraso', 'perdido'); recalcular(n); avisar(pedido(n), 'entregado', { clave: `entregado:${q.id}` });
+    });
+  }
+  function reclamar(n, d) {
+    const p = pedido(n); if (['por_pagar', 'vencido'].includes(p.estado)) throw new Fallo(409, 'ESTADO_INVALIDO');
+    if (!PROBLEMAS.includes(d.tipo)) throw new Fallo(400, 'CAMPO', { campo: 'tipo' });
+    const detalle = texto(d.detalle, 800, 5, 'detalle');
+    if (b.uno('SELECT COUNT(*) c FROM reclamos WHERE pedido=?', n).c >= 10) throw new Fallo(429, 'MUCHOS_INTENTOS', { espera: 3600 });
+    b.trato(() => { b.hacer('INSERT INTO reclamos(pedido,tipo,detalle,creado) VALUES(?,?,?,?)', n, d.tipo, cripto.cifrar(detalle), ahora()); problema(n, null, 'reclamo', 'El cliente reportó un problema'); });
+  }
+  function responder(n, id, respuesta) {
+    const r = b.uno('SELECT * FROM reclamos WHERE id=? AND pedido=?', id, n); if (!r) throw new Fallo(404, 'NO_EXISTE');
+    const t = texto(respuesta, 800, 2, 'respuesta');
+    b.trato(() => {
+      b.hacer('UPDATE reclamos SET respuesta=?, respondido=? WHERE id=?', cripto.cifrar(t), ahora(), id);
+      if (!b.uno('SELECT 1 x FROM reclamos WHERE pedido=? AND respuesta IS NULL', n)) resolver(n, null, 'reclamo');
+      avisar(pedido(n), 'respuesta', { clave: 'respuesta:' + id });
+    });
+  }
+
+  // ───── Solo demostración: mover un paquete sin esperar ─────
+  async function demoAvanzar(n, id) {
+    let q = paqueteDe(n, id); if (['por_pagar', 'revision', 'vencido', 'cancelado'].includes(pedido(n).estado)) throw new Fallo(409, 'ESTADO_INVALIDO');
+    if (q.estado === 'pendiente') { programar('enviar', id); await enviar(id); return; }
+    if (!['confirmado', ...EN_CAMINO].includes(q.estado)) throw new Fallo(409, 'ESTADO_INVALIDO');
+    const s = prov.dar(q.proveedor).simular; if (!s) throw new Fallo(409, 'ESTADO_INVALIDO');
+    s.avanzar(ref(q)); await seguir(q);
+  }
+  function demoAtraso(n, id) {
+    const q = paqueteDe(n, id); if (!['pendiente', 'confirmado', ...EN_CAMINO].includes(q.estado) || ['por_pagar', 'revision', 'vencido'].includes(pedido(n).estado)) throw new Fallo(409, 'ESTADO_INVALIDO');
+    b.trato(() => atrasar(q, DEMORAS[q.id % DEMORAS.length], Math.max(q.llega_max, ahora()) + 6 * DIA));
   }
   async function procesar() {
     for (const t of b.todos('SELECT * FROM tareas WHERE proximo<=? ORDER BY proximo LIMIT 100', ahora())) {
@@ -276,16 +342,34 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
   }
 
   // ───── Vistas ─────
+  function paqueteVisto(q, p, direccion, nombres, dueno) {
+    const atraso = b.uno('SELECT motivo,nueva,cuando FROM atrasos WHERE paquete=?', q.id), ciudad = direccion?.ciudad || '';
+    const ruta = rutaDe(q, p.pais);
+    return {
+      id: q.id, grupo: q.grupo, estado: q.estado, atrasado: !!q.atrasado, guia: q.guia, transportista: q.transportista, llega: [q.llega_min, q.llega_max],
+      atraso: atraso && q.atrasado && !['entregado', 'cancelado', 'reembolsado', 'reemplazado'].includes(q.estado) ? { ...atraso } : null,
+      url: b.uno('SELECT url FROM enlaces_rastreo WHERE paquete=?', q.id)?.url || null,
+      recibido: b.uno('SELECT cuando FROM recibidos WHERE paquete=?', q.id)?.cuando || null,
+      puedeRecibir: RECIBIBLE.includes(q.estado) && !b.uno('SELECT 1 x FROM recibidos WHERE paquete=?', q.id) && !b.uno('SELECT 1 x FROM devoluciones WHERE pedido=?', q.pedido), // si ya pidió devolverlo, lo tiene
+      simulado: !!prov.dar(q.proveedor)?.simular, // los botones de «Simular» solo salen con proveedores de prueba
+      internacional: ruta.length > 1 && !prov.dar(q.proveedor)?.atiende(p.pais)?.local,
+      ruta: ruta.length ? [...ruta, ciudad].filter((x, i, l) => x && x !== l[i - 1]) : [],
+      rastro: b.todos('SELECT paso,cuando,lugar FROM rastro WHERE paquete=? ORDER BY cuando,rowid', q.id).map(x => ({ paso: x.paso, cuando: x.cuando, lugar: x.lugar.replace('@destino', ciudad) })),
+      articulos: lineasDe(q).map(l => ({ v: l.v, c: l.c, foto: nombres[l.v]?.foto, variante: nombres[l.v]?.variante, nombre: dueno ? b.uno('SELECT p.nombre FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE v.id=?', l.v).nombre : nombres[l.v]?.nombre })),
+      ...(dueno ? { proveedor: prov.dar(q.proveedor)?.nombre, ref: q.ref, costo: q.costo, aduana: q.aduana } : {}),
+    };
+  }
   function ver(p, dueno) {
     const d = b.uno('SELECT motivo,estado,creado,detalle FROM devoluciones WHERE pedido=?', p.numero);
-    const nombres = Object.fromEntries(JSON.parse(p.lineas).map(l => [l.v, l]));
+    const nombres = Object.fromEntries(JSON.parse(p.lineas).map(l => [l.v, l])), direccion = cripto.abrir(p.contacto);
     return {
-      numero: p.numero, pais: p.pais, moneda: p.moneda, idioma: p.idioma, estado: p.estado, creado: p.creado, lineas: JSON.parse(p.lineas), desglose: JSON.parse(p.desglose), direccion: cripto.abrir(p.contacto),
-      paquetes: paquetes(p.numero).map(q => ({ id: q.id, grupo: q.grupo, estado: q.estado, atrasado: !!q.atrasado, guia: q.guia, transportista: q.transportista, llega: [q.llega_min, q.llega_max], articulos: lineasDe(q).map(l => ({ v: l.v, c: l.c, nombre: dueno ? b.uno('SELECT p.nombre FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE v.id=?', l.v).nombre : nombres[l.v]?.nombre })), ...(dueno ? { proveedor: prov.dar(q.proveedor)?.nombre, ref: q.ref, costo: q.costo, aduana: q.aduana } : {}) })),
+      numero: p.numero, pais: p.pais, moneda: p.moneda, idioma: p.idioma, estado: p.estado, creado: p.creado, entregado: p.entregado, lineas: JSON.parse(p.lineas), desglose: JSON.parse(p.desglose), direccion,
+      paquetes: paquetes(p.numero).map(q => paqueteVisto(q, p, direccion, nombres, dueno)),
       pasos: b.todos('SELECT estado,cuando FROM pasos WHERE pedido=? ORDER BY cuando,rowid', p.numero).map(x => ({ ...x })),
       devolucion: d ? { motivo: d.motivo, estado: d.estado, creado: d.creado, ...(dueno ? { detalle: d.detalle ? cripto.abrir(d.detalle) : '' } : {}) } : null,
+      reclamos: b.todos('SELECT * FROM reclamos WHERE pedido=? ORDER BY id', p.numero).map(r => ({ id: r.id, tipo: r.tipo, detalle: r.detalle ? cripto.abrir(r.detalle) : '', creado: r.creado, respuesta: r.respuesta ? cripto.abrir(r.respuesta) : null, respondido: r.respondido })),
       reembolsado: b.uno('SELECT COALESCE(SUM(monto),0) s FROM reembolsos WHERE pedido=?', p.numero).s,
-      puedeDevolver: puedeDevolver(p), puedeCancelar: ['por_pagar', 'pagado', 'preparando', 'revision'].includes(p.estado),
+      puedeDevolver: puedeDevolver(p), devolverHasta: p.estado === 'entregado' ? p.entregado + PAISES[p.pais].devolucion * DIA : null, puedeCancelar: ['por_pagar', 'pagado', 'preparando', 'revision'].includes(p.estado), puedeReportar: !['por_pagar', 'vencido'].includes(p.estado),
       ...(p.estado === 'por_pagar' ? { sesion: b.uno('SELECT sesion FROM pagos WHERE pedido=?', p.numero)?.sesion } : {}),
       ...(dueno ? { riesgo: p.riesgo, motivos: p.motivos, cambio: p.cambio } : {}),
     };
@@ -296,12 +380,13 @@ export function crearPedidos({ cfg, b, cripto, prov, pagos, paises, precios, avi
       for (const p of b.todos("SELECT numero FROM pedidos WHERE cliente_id=? AND estado='por_pagar'", cli)) { poner(p.numero, 'vencido'); b.hacer("UPDATE paquetes SET estado='cancelado' WHERE pedido=?", p.numero); }
       b.hacer('UPDATE avisos SET para=? WHERE pedido IN (SELECT numero FROM pedidos WHERE cliente_id=?)', cripto.cifrar(''), cli);
       b.hacer("UPDATE devoluciones SET detalle='' WHERE pedido IN (SELECT numero FROM pedidos WHERE cliente_id=?)", cli);
+      b.hacer("UPDATE reclamos SET detalle='', respuesta=CASE WHEN respuesta IS NULL THEN NULL ELSE '' END WHERE pedido IN (SELECT numero FROM pedidos WHERE cliente_id=?)", cli);
       b.hacer('UPDATE pedidos SET contacto=NULL, dir_idx=NULL WHERE cliente_id=?', cli);
       b.hacer('DELETE FROM clientes WHERE id=?', cli);
     });
   }
 
-  return { olvidar, comprar, confirmarPago, procesar, enviar, sincronizar, revisarTiempos, cancelar, accion, pedirDevolucion, decidirDevolucion, reembolsar, ver, pedido,
+  return { olvidar, comprar, confirmarPago, procesar, enviar, sincronizar, revisarTiempos, cancelar, accion, pedirDevolucion, decidirDevolucion, reembolsar, ver, pedido, recibi, reclamar, responder, demoAvanzar, demoAtraso,
     mio(cli, n) { const p = b.uno('SELECT * FROM pedidos WHERE numero=? AND cliente_id=?', n, cli); if (!p) throw new Fallo(404, 'NO_EXISTE'); return p; },
     mios: cli => b.todos('SELECT * FROM pedidos WHERE cliente_id=? ORDER BY numero DESC', cli).map(p => ver(p)) };
 }

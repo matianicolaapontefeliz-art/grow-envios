@@ -2,7 +2,10 @@
 //   id, nombre, simulado, atiende(pais) -> { origen, transportista, dias:[min,max], envio(gramos) en centavos US$ } | null
 //   ofertas([sku])                 -> { sku: { costo, existencia } }
 //   crear({ref,lineas,direccion})  -> { id }      MISMA ref = MISMO pedido, nunca otro
-//   consultar(ref)                 -> { estado, guia, transportista } | null
+//   consultar(ref)                 -> { estado, guia, transportista, url?, eventos?, motivo?, nuevaFecha? } | null
+//        estado: recibido | enviado | en_pais | aduana | reparto | entregado | cancelado
+//        eventos: [{ paso, cuando (ms), lugar }]   url: página https del transportista para esa guía
+//        motivo y nuevaFecha (ms): solo si el paquete va atrasado
 //   cancelar(ref)                  -> true | false (false: ya salió)
 // Cuando algo sale mal lanzan FalloProveedor con uno de estos tipos:
 //   sin_conexion   el pedido NO salió de aquí: es seguro probar con otro

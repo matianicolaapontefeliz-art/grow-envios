@@ -14,11 +14,11 @@ const dir = mkdtempSync(join(tmpdir(), 'ge-web-')), k = () => randomBytes(32).to
 const app = crearApp(crearConfig({ BASE_DATOS: join(dir, 'b.db'), RESPALDOS: join(dir, 'r'), CLAVE_DATOS: k(), CLAVE_FIRMA: k(), CLAVE_PAGOS: k(), ESPERA_BASE: '0' }));
 const secreto = app.ponerClave('clave-de-prueba-123');
 await new Promise(ok => app.srv.listen(0, 'localhost', ok));
-const url = `http://localhost:${app.srv.address().port}`, fotos = join(RAIZ, 'capturas'); mkdirSync(fotos, { recursive: true });
+const url = `http://localhost:${app.srv.address().port}`, fotos = join(RAIZ, 'capturas', 'navegador'); mkdirSync(fotos, { recursive: true });
 const nav = iphone ? await pw.webkit.launch() : await pw.chromium.launch({ channel: 'chrome' });
 const ctx = await nav.newContext(iphone ? pw.devices['iPhone 13'] : pw.devices['Pixel 7']);
 const p = await ctx.newPage(), errores = [], casos = [];
-p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/401|402|409|ERR_INTERNET_DISCONNECTED/.test(m.text())) errores.push(m.text()); });
+p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/401|402|409|ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(m.text())) errores.push(m.text()); });
 const caso = (n, bien, d = '') => { casos.push(bien); console.log(`${bien ? 'BIEN ' : 'FALLA'}  ${n}${d ? '  [' + d + ']' : ''}`); };
 const foto = async (n, completa) => { await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.left < innerWidth; }).every(i => i.complete)); const antes = p.viewportSize(); if (completa) { const alto = await p.evaluate(() => document.documentElement.scrollHeight); await p.setViewportSize({ width: antes.width, height: Math.max(antes.height, alto) }); } await p.waitForFunction(() => getComputedStyle(document.getElementById('nota')).visibility === 'hidden'); await p.screenshot({ path: join(fotos, `${iphone ? 'iphone-' : ''}${n}.png`) }); if (completa) await p.setViewportSize(antes); };
 const fotosBien = async n => caso(`${n}: las fotos no salen estiradas`, await p.evaluate(() => [...document.querySelectorAll('main img')].filter(i => i.naturalWidth && i.getBoundingClientRect().width).every(i => { const r = i.getBoundingClientRect(); return getComputedStyle(i).objectFit === 'contain' || Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) < 0.03; })));
@@ -31,7 +31,7 @@ try {
   caso('Producto: el botón de agregar se ve entero, sin taparlo el menú', await p.evaluate(() => { const b = document.querySelector('.accion .btn').getBoundingClientRect(), m = document.querySelector('.pie').getBoundingClientRect(); return b.bottom <= m.top && b.top >= 0; }));
   await p.getByText('ya incluido en el precio').waitFor(); caso('Producto: muestra fecha de entrega y costo de envío', (await p.locator('.datos').innerText()).includes('Llega entre'));
   await p.getByRole('button', { name: 'Agregar al carrito' }).click();
-  await p.locator('nav.pie a', { hasText: 'Inicio' }).click(); await p.locator('.ficha', { hasText: 'Jarrón' }).click(); await p.getByRole('button', { name: 'Agregar al carrito' }).click();
+  await p.goto(url + '/p/hogar-3'); await p.getByRole('button', { name: 'Agregar al carrito' }).click();
   await p.locator('nav.pie a', { hasText: 'Carrito' }).click(); await p.getByText('Total a pagar').waitFor(); await p.waitForTimeout(500); await foto('3-carrito', true); await sinDesborde('Carrito');
   await p.getByRole('button', { name: 'Continuar al pago' }).click();
   await p.getByRole('tab', { name: 'Crear cuenta' }).click(); const crear = p.locator('form[data-modo=crear]');

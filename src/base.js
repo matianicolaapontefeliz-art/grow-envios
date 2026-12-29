@@ -6,7 +6,8 @@ import { ESQUEMA } from './esquema.js';
 export function abrirBase(ruta) {
   mkdirSync(dirname(ruta), { recursive: true });
   const d = new DatabaseSync(ruta);
-  d.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;' + ESQUEMA);
+  d.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=4000;');
+  d.exec('BEGIN IMMEDIATE;' + ESQUEMA + ';COMMIT'); // de una sola vez: tabla por tabla tarda segundos
   const p = new Map(), s = q => p.get(q) || (p.set(q, d.prepare(q)), p.get(q));
   return {
     cruda: d,

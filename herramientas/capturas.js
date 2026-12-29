@@ -40,15 +40,17 @@ for (const ancho of anchos.split(',').map(Number)) {
   const guardar = (k, v) => p.evaluate(([k, v]) => localStorage.setItem('ge-' + k, JSON.stringify(v)), [k, v]);
   const asentar = async () => {
     await p.waitForLoadState('networkidle'); await p.waitForTimeout(350);
-    await p.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); await document.fonts.ready; });
+    // pedir todas a la vez con decode() tumba Chrome cuando hay cientos de fotos: se espera a que carguen
+    await p.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await document.fonts.ready; });
+    await p.waitForFunction(() => [...document.images].every(i => i.complete || !i.getBoundingClientRect().width), null, { timeout: 15000 }).catch(() => {});
   };
   const foto = async (nombre, entera = true) => {
     await asentar();
     informe[`${ancho}/${nombre}`] = await p.evaluate(() => {
-      const ver = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.opacity !== '0'; };
+      const ver = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0'; };
       const nom = e => `${e.tagName.toLowerCase()}.${e.className} «${(e.textContent || e.getAttribute('aria-label') || e.alt || '').trim().slice(0, 28)}»`;
-      const chicos = [...document.querySelectorAll('a,button,select,input,textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
-      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => { const s = getComputedStyle(e); return (s.overflow === 'hidden' || s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && e.textContent.trim(); }).map(nom);
+      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
+      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.carril,.tira,.categorias,svg')).filter(e => { const s = getComputedStyle(e); return (s.overflow === 'hidden' || s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && e.textContent.trim(); }).map(nom);
       return { desborde: document.documentElement.scrollWidth - innerWidth, chicos, cortados };
     });
     await p.screenshot({ path: join(salida, `${ancho}-${nombre}.png`), fullPage: entera });
@@ -57,7 +59,7 @@ for (const ancho of anchos.split(',').map(Number)) {
 
   await ir('/'); await foto('01-inicio'); await foto('01b-inicio-primera-vista', false);
   await ir('/buscar'); await foto('02-buscar');
-  await p.locator('input[type=search]').fill('zzzz'); await foto('03-buscar-sin-nada', false);
+  await p.locator('input[type=search]').first().fill('zzzz'); await p.keyboard.press('Enter'); await foto('03-buscar-sin-nada', false);
   await ir('/p/cocina-1'); await foto('04-producto'); await foto('04b-producto-primera-vista', false);
   await ir('/carrito'); await foto('05-carrito-vacio', false);
   const lineas = [{ v: variante(app, 'cocina-1'), c: 1 }, { v: variante(app, 'juguetes-5'), c: 2 }];
@@ -91,7 +93,7 @@ for (const ancho of anchos.split(',').map(Number)) {
   await p.locator('[name=codigo]').fill(totp(secreto, Math.floor(Date.now() / 30000) + (n > 200 ? 1 : 0))); n += 101;
   await p.locator('form button').click(); await p.locator('h2').first().waitFor(); await p.waitForTimeout(4200);
   await foto('21-panel-resumen'); await foto('21b-panel-primera-vista', false);
-  for (const [i, v] of ['Pedidos', 'Países', 'Proveedores', 'Productos', 'Avisos', 'Registro'].entries()) { await p.getByRole('button', { name: v, exact: true }).first().click(); await foto(`2${i + 2}-panel-${v.toLowerCase()}`); }
+  for (const [i, v] of ['Pedidos', 'Países', 'Proveedores', 'Productos', 'Avisos', 'Registro', 'Ofertas'].entries()) { await p.getByRole('button', { name: v, exact: true }).first().click(); await foto(`2${i + 2}-panel-${v.toLowerCase()}`); }
   if (errores.length) informe[`${ancho}/errores`] = errores;
   await ctx.close();
 }

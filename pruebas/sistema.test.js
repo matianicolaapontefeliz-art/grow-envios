@@ -82,7 +82,7 @@ test('borrar la cuenta quita los datos y cierra lo que no se pagó', () => {
 test('copia diaria cifrada que se puede recuperar, y registro que delata cambios', () => {
   const n = preparar(), f = n.respaldos.diaria(), otro = join(n.dir, 'recuperada.db');
   assert.ok(existsSync(f)); assert.equal(readFileSync(f).includes('SQLite format'), false); assert.equal(n.respaldos.diaria(), undefined);
-  n.respaldos.recuperar(f, otro); const d = new DatabaseSync(otro); assert.equal(d.prepare('SELECT COUNT(*) c FROM productos').get().c, 60); d.close();
+  n.respaldos.recuperar(f, otro); const d = new DatabaseSync(otro); assert.equal(d.prepare('SELECT COUNT(*) c FROM productos').get().c, 200); d.close();
   n.registrar('prueba', 'uno', 'a'); n.registrar('prueba', 'dos', 'b'); assert.equal(n.registro.revisar().bien, true);
   assert.throws(() => n.b.hacer("UPDATE registro SET detalle='x'"));
   n.b.cruda.exec("DROP TRIGGER registro_fijo; UPDATE registro SET detalle='x' WHERE accion='uno'"); assert.equal(n.registro.revisar().bien, false);

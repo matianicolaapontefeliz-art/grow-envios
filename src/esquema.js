@@ -29,4 +29,18 @@ export const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS sim_stock(proveedor TEXT, sku TEXT, costo INT NOT NULL, existencia INT NOT NULL CHECK(existencia>=0), PRIMARY KEY(proveedor,sku));
   CREATE TABLE IF NOT EXISTS sim_pedidos(proveedor TEXT, ref TEXT, id TEXT, estado TEXT NOT NULL, guia TEXT, lineas TEXT NOT NULL, llamadas INT NOT NULL DEFAULT 1, PRIMARY KEY(proveedor,ref));
   CREATE TABLE IF NOT EXISTS sim_reembolsos(clave TEXT PRIMARY KEY, ref TEXT, monto INT);
-  CREATE INDEX IF NOT EXISTS i_variantes ON variantes(producto_id);`;
+  CREATE INDEX IF NOT EXISTS i_variantes ON variantes(producto_id);
+  -- Datos agregados después: tablas nuevas para no tocar las que ya tienen información.
+  CREATE TABLE IF NOT EXISTS detalles(producto_id TEXT PRIMARY KEY REFERENCES productos(id), medidas TEXT NOT NULL, medidas_en TEXT NOT NULL, creado INT NOT NULL);
+  CREATE TABLE IF NOT EXISTS precios(variante_id INT NOT NULL, pais TEXT NOT NULL, precio INT NOT NULL, desde INT NOT NULL);
+  CREATE INDEX IF NOT EXISTS i_precios ON precios(variante_id,pais,desde);
+  CREATE TABLE IF NOT EXISTS ofertas(id INTEGER PRIMARY KEY, producto_id TEXT NOT NULL REFERENCES productos(id), pct INT NOT NULL, inicio INT NOT NULL, fin INT, limite INT, permite_perdida INT NOT NULL DEFAULT 0, anulada INT NOT NULL DEFAULT 0, creada INT NOT NULL);
+  CREATE TABLE IF NOT EXISTS oferta_usos(pedido INT NOT NULL REFERENCES pedidos(numero), oferta INT NOT NULL REFERENCES ofertas(id), unidades INT NOT NULL, PRIMARY KEY(pedido,oferta));
+  CREATE TABLE IF NOT EXISTS rastro(paquete INT NOT NULL REFERENCES paquetes(id), paso TEXT NOT NULL, cuando INT NOT NULL, lugar TEXT NOT NULL, UNIQUE(paquete,paso));
+  CREATE TABLE IF NOT EXISTS atrasos(paquete INT PRIMARY KEY REFERENCES paquetes(id), motivo TEXT NOT NULL, nueva INT NOT NULL, cuando INT NOT NULL);
+  CREATE TABLE IF NOT EXISTS enlaces_rastreo(paquete INT PRIMARY KEY REFERENCES paquetes(id), url TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS recibidos(paquete INT PRIMARY KEY REFERENCES paquetes(id), cuando INT NOT NULL);
+  CREATE TABLE IF NOT EXISTS reclamos(id INTEGER PRIMARY KEY, pedido INT NOT NULL REFERENCES pedidos(numero), tipo TEXT NOT NULL, detalle TEXT NOT NULL, creado INT NOT NULL, respuesta TEXT, respondido INT);
+  CREATE TABLE IF NOT EXISTS sim_rutas(proveedor TEXT, ref TEXT, pais TEXT NOT NULL, PRIMARY KEY(proveedor,ref));
+  CREATE TABLE IF NOT EXISTS sim_eventos(proveedor TEXT, ref TEXT, paso TEXT NOT NULL, cuando INT NOT NULL, lugar TEXT NOT NULL, UNIQUE(proveedor,ref,paso));
+  CREATE TABLE IF NOT EXISTS marcas(clave TEXT PRIMARY KEY, cuando INT NOT NULL);`;

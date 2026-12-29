@@ -37,9 +37,10 @@ No lo he probado en un teléfono real. Con cable USB y la depuración USB activa
 - `npm run simular` — los 30 pedidos, con el resultado uno por uno
 - `npm run respaldo` — copia cifrada ahora
 - `node src/respaldos.js recuperar <copia> <archivo-nuevo>`
-- `node pruebas/navegador.js <carpeta de playwright-core>` — recorrido en celular simulado y capturas
+- `node pruebas/recorrido.js <carpeta de playwright-core>` — buscar, filtrar, comprar, seguir y devolver en 360, 390, 768 y 1440 px
+- `node pruebas/navegador.js <carpeta de playwright-core>` — recorrido en celular simulado, con capturas en `capturas/navegador`
 - `python herramientas/logos.py` — vuelve a sacar los logos e iconos desde `herramientas/logo-original.png`
-- `python herramientas/fotos.py` — vuelve a preparar las 60 fotos según `datos/fotos.json`
+- `python herramientas/fotos.py` — vuelve a preparar las 600 fotos según `datos/fotos.json` (origen de cada una en RECURSOS.md)
 - `node herramientas/capturas.js <carpeta de playwright-core>` — capturas de todas las pantallas en `capturas/despues`
 - `node herramientas/velocidad.js <carpeta de playwright-core>` — tiempo de la primera pantalla con internet de celular simulado
 

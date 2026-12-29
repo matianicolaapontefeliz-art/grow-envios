@@ -1,0 +1,60 @@
+ropa-1|Largo 115 cm (talla M) · manga corta|115 cm long (size M) · short sleeve
+ropa-2|Largo 89 cm (talla M) · tiro alto|89 cm long (size M) · high waist
+ropa-3|Contorno ajustable de 55 a 61 cm|Adjusts from 55 to 61 cm
+ropa-4|Ancho 70 cm · largo según opción|70 cm wide · length per option
+ropa-5|Ala de 6 cm · contorno según talla|6 cm brim · head size per option
+ropa-6|Talla única 39-44 · largo a media pierna|One size 39-44 · mid-calf
+calzado-1|Horma normal · suela de 3 cm|Regular fit · 3 cm sole
+calzado-2|Horma normal · suela de 2.5 cm|Regular fit · 2.5 cm sole
+calzado-3|Suela plana de 1 cm|1 cm flat sole
+calzado-4|Caña de 14 cm · tacón de 3 cm|14 cm shaft · 3 cm heel
+calzado-5|34 cm × 36 cm × 12 cm|34 cm × 36 cm × 12 cm
+calzado-6|30 cm × 16 cm × 45 cm · 25 litros|30 cm × 16 cm × 45 cm · 25 liters
+hogar-1|45 cm × 45 cm|45 cm × 45 cm
+hogar-2|52 cm de alto · pantalla de 28 cm|52 cm tall · 28 cm shade
+hogar-3|36 cm de alto × 18 cm|36 cm tall × 18 cm
+hogar-4|34 cm de diámetro · 55 cm con la correa|34 cm across · 55 cm with strap
+hogar-5|17 cm de diámetro × 21 cm de alto|17 cm across × 21 cm tall
+hogar-6|71 cm × 76 cm × 81 cm · asiento a 43 cm|71 cm × 76 cm × 81 cm · 43 cm seat
+cocina-1|Diámetro 28 cm · fondo de 6 cm|28 cm across · 6 cm deep
+cocina-2|Capacidad 5.5 litros · 26 cm de diámetro|5.5 liters · 26 cm across
+cocina-3|Plato 27 cm · plato de postre 20 cm · tazón 15 cm|27 cm plate · 20 cm side plate · 15 cm bowl
+cocina-4|Cuchillo 23 cm · tenedor 20 cm · cuchara 20 cm|23 cm knife · 20 cm fork · 20 cm spoon
+cocina-5|3 envases de 800 ml · 15 × 15 × 8 cm|3 boxes of 800 ml · 15 × 15 × 8 cm
+cocina-6|250 ml cada una · 10 cm de alto|250 ml each · 10 cm tall
+tecnologia-1|Diadema ajustable · 160 g · cable de 1.2 m|Adjustable band · 160 g · 1.2 m cable
+tecnologia-2|9 cm de diámetro × 5 cm|9 cm across × 5 cm
+tecnologia-3|10 cm de diámetro × 1 cm · cable de 1 m|10 cm across × 1 cm · 1 m cable
+tecnologia-4|10 cm × 3 cm × 2 cm · cable de 15 cm|10 cm × 3 cm × 2 cm · 15 cm cable
+tecnologia-5|Para teléfonos de 6 a 9 cm de ancho · brazo de hasta 18 cm|Phones 6-9 cm wide · arm up to 18 cm
+tecnologia-6|Alto de 14 a 22 cm|14 to 22 cm tall
+mascotas-1|40 cm × 40 cm × 40 cm|40 cm × 40 cm × 40 cm
+mascotas-2|40 cm × 40 cm × 55 cm|40 cm × 40 cm × 55 cm
+mascotas-3|27 cm de diámetro × 6 cm|27 cm across × 6 cm
+mascotas-4|52 cm × 33 cm × 33 cm · hasta 8 kg|52 cm × 33 cm × 33 cm · up to 8 kg
+mascotas-5|Aro de 16 cm · hueso de 15.5 cm|16 cm ring · 15.5 cm bone
+mascotas-6|48 cm × 38 cm × 80 cm|48 cm × 38 cm × 80 cm
+deportes-1|173 cm × 61 cm × 6 mm|173 cm × 61 cm × 6 mm
+deportes-2|1.8 kg cada una (4 lb)|1.8 kg each (4 lb)
+deportes-3|45 cm de largo × 15 cm|45 cm long × 15 cm
+deportes-4|2.7 m de largo, se puede acortar|2.7 m long, can be shortened
+deportes-5|Para 8 personas · 4.9 m × 3 m · alto 1.9 m|Sleeps 8 · 4.9 m × 3 m · 1.9 m high
+deportes-6|Conos de 19 cm de diámetro × 5 cm|19 cm × 5 cm cones
+juguetes-1|35 cm × 15 cm · desde 1 año|35 cm × 15 cm · ages 1+
+juguetes-2|14 cm × 18 cm · desde 1 año|14 cm × 18 cm · ages 1+
+juguetes-3|19 cm de alto · desde 1 año|19 cm tall · ages 1+
+juguetes-4|Cada camión 9 cm · desde 2 años|Each truck 9 cm · ages 2+
+juguetes-5|Cada celda 6 cm · desde 3 años|Each cell 6 cm · ages 3+
+juguetes-6|Varios instrumentos pequeños · desde 3 años|Several small instruments · ages 3+
+belleza-1|Largo de 14 a 18 cm|14 to 18 cm long
+belleza-2|20 cm × 9 cm × 9 cm|20 cm × 9 cm × 9 cm
+belleza-3|Peines de 17 a 20 cm|17 to 20 cm combs
+belleza-4|20 cm × 20 cm × 14 cm|20 cm × 20 cm × 14 cm
+belleza-5|30 cm × 19 cm × 17 cm|30 cm × 19 cm × 17 cm
+belleza-6|Vaso de 5 cm × 6 cm · arden unas 15 horas|5 cm × 6 cm glass · about 15 hours
+herramientas-1|Estuche de 17 cm × 11 cm|17 cm × 11 cm case
+herramientas-2|Maletín de 37 cm × 27 cm × 8 cm|37 cm × 27 cm × 8 cm case
+herramientas-3|Largo 28 cm|28 cm long
+herramientas-4|Cabeza de 450 g · 33 cm de largo|450 g head · 33 cm long
+herramientas-5|Brocas de 1.5 a 10 mm|1.5 to 10 mm bits
+herramientas-6|Alto 80 cm · soportan hasta 450 kg el par|80 cm tall · pair holds up to 450 kg

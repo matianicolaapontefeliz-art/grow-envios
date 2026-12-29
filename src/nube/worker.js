@@ -9,9 +9,11 @@ import { Fallo } from '../fallo.js';
 import { baseNube } from './base.js';
 import productos from '../../datos/productos.txt';
 import ingles from '../../datos/ingles.txt';
+import productos2 from '../../datos/productos2.txt';
+import medidas from '../../datos/medidas.txt';
 
-const DATOS = { 'productos.txt': productos, 'ingles.txt': ingles };
-const PAGINAS = /^\/(|buscar|favoritos|carrito|pagar|pasarela\/demo_[\w-]+|entrar|pedidos|pedidos\/\d+|cuenta|legal\/(terminos|privacidad|devoluciones|creditos)|panel|p\/[a-z0-9-]+)$/;
+const DATOS = { 'productos.txt': productos, 'ingles.txt': ingles, 'productos2.txt': productos2, 'medidas.txt': medidas };
+const PAGINAS = /^\/(|buscar|favoritos|carrito|pagar|pasarela\/demo_[\w-]+|entrar|pedidos|pedidos\/\d+|cuenta|avisos|ayuda|rastreo\/[A-Za-z0-9]+|legal\/(terminos|privacidad|devoluciones|creditos)|panel|p\/[a-z0-9-]+)$/;
 const HORA = 36e5;
 
 export class Tienda extends DurableObject {
@@ -60,7 +62,7 @@ export class Tienda extends DurableObject {
   async alarm() {
     const { pedidos, catalogo } = this.app;
     for (const [nombre, hacer] of [['tareas', () => pedidos.procesar()], ['seguimiento', () => pedidos.sincronizar()], ['tiempos', () => pedidos.revisarTiempos()],
-      ['catalogo', async () => { if (Date.now() - this.catalogoVisto > HORA) { this.catalogoVisto = Date.now(); await catalogo.sincronizar(); } }]]) {
+      ['catalogo', async () => { if (Date.now() - this.catalogoVisto > HORA) { this.catalogoVisto = Date.now(); if ((await catalogo.sincronizar()).cambios) this.app.vitrina.invalidar(); } }]]) {
       try { await hacer(); } catch (e) { console.error(nombre, e.stack); }
     }
     await this.programar();

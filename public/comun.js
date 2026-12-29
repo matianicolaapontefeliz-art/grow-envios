@@ -30,6 +30,14 @@ const TRAZOS = {
   todo: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
   telefono: 'M8 3h8v18H8zM11 18h2',
   salir: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+  reloj: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3.5 2',
+  campana: 'M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4',
+  filtro: 'M4 6h16M7 12h10M10 18h4',
+  copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  ayuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',
+  fuera: 'M14 4h6v6M20 4l-9 9M19 14v6H4V5h6',
+  derecha: 'M9 6l6 6-6 6',
+  izquierda: 'M15 6l-6 6 6 6',
 };
 export function icono(nombre, tam = 24) {
   const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), t = document.createElementNS(ns, 'path');
@@ -54,6 +62,7 @@ export function nota(texto, mal, enlace) {
   clearTimeout(reloj); reloj = setTimeout(() => { n.className = ''; }, 4000);
 }
 export const fecha = (t, idioma) => new Date(t).toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-DO', { day: 'numeric', month: 'short' });
+export const fechaHora = (t, idioma) => new Date(t).toLocaleString(idioma === 'en' ? 'en-US' : 'es-DO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 // Botón con estado "cargando" mientras trabaja y "error" si falla
 export function boton(contenido, accion, clase = '', extra = {}, alFallar = () => {}) {
@@ -62,4 +71,12 @@ export function boton(contenido, accion, clase = '', extra = {}, alFallar = () =
     b.dataset.ocupado = '1'; const espera = setTimeout(() => b.setAttribute('aria-busy', 'true'), 120);
     try { await accion(b); } catch (x) { b.classList.add('fallo'); setTimeout(() => b.classList.remove('fallo'), 1600); alFallar(x); } finally { clearTimeout(espera); delete b.dataset.ocupado; b.removeAttribute('aria-busy'); }
   } }, contenido);
+}
+
+// Para dibujos propios (el recorrido del paquete)
+export function svg(etiqueta, atributos = {}, ...hijos) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', etiqueta);
+  for (const [k, v] of Object.entries(atributos)) e.setAttribute(k, v);
+  e.append(...hijos.flat(Infinity).filter(x => x != null && x !== false));
+  return e;
 }

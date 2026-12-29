@@ -24,7 +24,7 @@ bien(/default-src 'none'/.test(portada.h.get('content-security-policy') || '') &
 const panelHtml = await cliente('/panel'); bien(/panel\.js/.test(panelHtml.j), '/panel muestra el panel');
 
 const t = (await cliente('/api/tienda')).j;
-bien(t.productos.length === 58 && t.pais.codigo === 'DO', 'catálogo de República Dominicana', t.productos?.length);
+bien(t.productos.length === 198 && t.pais.codigo === 'DO', 'catálogo de República Dominicana', t.productos?.length);
 const es = (await cliente('/api/tienda?pais=ES')).j; bien(es.pais.moneda === 'EUR', 'catálogo de España en euros', es.pais);
 const v = t.productos.find(p => p.id === 'cocina-1').variantes[0].id;
 let q = (await cliente('/api/cotizar', { pais: 'DO', lineas: [{ v, c: 2 }] })).j; bien(q.total > 0, 'cotización', q);
@@ -52,20 +52,20 @@ if (claveDueno) {
   const dueno = persona();
   bien((await dueno('/api/panel/datos')).estado === 401, 'el panel está cerrado sin clave');
   r = await dueno('/api/panel/entrar', { clave: claveDueno, codigo: totp(secreto, Math.floor(Date.now() / 30000)) }); bien(r.estado === 200, 'entrar al panel con clave y código', r.j);
-  for (let i = 0; i < 4; i++) await dueno('/api/panel/demo/avanzar', {});
+  for (let i = 0; i < 5; i++) await dueno('/api/panel/demo/avanzar', {});
   r = await cliente('/api/pedidos/' + n); bien(r.j.estado === 'entregado' && r.j.puedeDevolver, 'envíos avanzan hasta entregado', r.j.estado);
   r = await cliente(`/api/pedidos/${n}/devolver`, { motivo: 'danado', detalle: 'prueba' }); bien(r.j.devolucion?.estado === 'pedida', 'pedir devolución', r.j);
   await dueno(`/api/panel/pedidos/${n}`, { accion: 'devolucion_aprobar' }); await dueno(`/api/panel/pedidos/${n}`, { accion: 'devolucion_recibida' });
   r = await cliente('/api/pedidos/' + n); bien(r.j.devolucion.estado === 'reembolsada' && r.j.reembolsado === r.j.desglose.total, 'devolución con reembolso completo', [r.j.devolucion, r.j.reembolsado]);
-  r = await dueno('/api/panel/datos'); bien(r.estado === 200 && r.j.registroSano && r.j.pedidos.length >= 2 && r.j.productos.length === 60 && r.j.avisos.length, 'datos del panel y registro sin alteraciones', r.j.error || [r.j.registroSano, r.j.pedidos?.length]);
-  bien((await dueno('/api/panel/productos/cocina-1', { pausado: true })).estado === 200 && (await cliente('/api/tienda')).j.productos.length === 57, 'pausar un producto lo quita de la tienda');
+  r = await dueno('/api/panel/datos'); bien(r.estado === 200 && r.j.registroSano && r.j.pedidos.length >= 2 && r.j.totalProductos === 200 && r.j.ofertas.length === 30 && r.j.avisos.length, 'datos del panel y registro sin alteraciones', r.j.error || [r.j.registroSano, r.j.pedidos?.length]);
+  bien((await dueno('/api/panel/productos/cocina-1', { pausado: true })).estado === 200 && (await cliente('/api/tienda')).j.productos.length === 197, 'pausar un producto lo quita de la tienda');
   await dueno('/api/panel/productos/cocina-1', { pausado: false });
   await dueno('/api/panel/proveedores/cercana', { modo: 'caido' });
   const tercero = (await compra([{ v, c: 1 }])).j; await cliente('/api/demo/pagar', { sesion: tercero.sesion, resultado: 'aprobado' });
   await dueno('/api/panel/proveedores/cercana', { modo: 'bien' });
   for (let i = 0; i < 20; i++) { r = await cliente('/api/pedidos/' + tercero.numero); if (r.j.estado === 'preparando') break; await new Promise(ok => setTimeout(ok, 3000)); }
   bien(r.j.estado === 'preparando', 'con un proveedor caído, el pedido sale igual (reintento o respaldo)', r.j);
-  for (let i = 0; i < 4; i++) await dueno('/api/panel/demo/avanzar', {});
+  for (let i = 0; i < 5; i++) await dueno('/api/panel/demo/avanzar', {});
   // Se corta la conexión justo al enviar: nadie más toca nada y el reintento tiene que salir solo
   for (const p of ['origen', 'cercana']) await dueno(`/api/panel/proveedores/${p}`, { modo: 'corte' });
   const cuarto = (await compra([{ v, c: 1 }])).j; await cliente('/api/demo/pagar', { sesion: cuarto.sesion, resultado: 'aprobado' });
@@ -73,7 +73,7 @@ if (claveDueno) {
   for (let i = 0; i < 30; i++) { r = await cliente('/api/pedidos/' + cuarto.numero); if (r.j.estado === 'preparando') break; await new Promise(ok => setTimeout(ok, 3000)); }
   bien(antes === 'pagado' && r.j.estado === 'preparando', 'un envío cortado se reintenta solo (trabajo en segundo plano)', [antes, r.j.estado]);
   for (const p of ['origen', 'cercana']) await dueno(`/api/panel/proveedores/${p}`, { modo: 'bien' });
-  for (let i = 0; i < 4; i++) await dueno('/api/panel/demo/avanzar', {});
+  for (let i = 0; i < 5; i++) await dueno('/api/panel/demo/avanzar', {});
   r = await dueno('/api/panel/salir', {}); bien((await dueno('/api/panel/datos')).estado === 401, 'salir del panel');
   r = await cliente('/api/borrar-cuenta', { confirmo: true }); bien(r.estado === 200, 'borrar la cuenta', r.j);
   bien((await cliente('/api/yo')).estado === 401 && (await otro('/api/entrar', { correo, clave })).estado === 401, 'la cuenta borrada ya no entra');
