@@ -3,7 +3,7 @@
 Nada de esto se hace sin permiso de Marco; varias cosas cuestan dinero.
 
 1. **Negocio y legal:** registro, contador (ver IMPUESTOS-Y-ADUANAS.md), abogado para términos, privacidad y devoluciones (son borradores).
-2. **Marca:** confirmar que "GROW Envíos" se puede usar; logos definitivos.
+2. **Marca:** confirmar que "GROW Envíos" se puede usar.
 3. **Proveedor real:** cuenta, productos, fotos con permiso, precios y pruebas en su modo de prueba.
 4. **Cobro real:** contrato con una pasarela que opere en tu país. La tarjeta se escribe en la página de ellos. Cambiar `src/pagos/`.
 5. **Devoluciones de dinero:** con pasarela real, ponerlas en la cola de tareas (hoy se hacen en el mismo paso porque son simuladas).

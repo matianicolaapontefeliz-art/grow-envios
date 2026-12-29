@@ -1,36 +1,41 @@
-# Logos PROVISIONALES (diseño propio). Si reemplazas grow-envios-logo.png y grow-envios-icono.png
-# por los tuyos, corre: python herramientas/logos.py --solo-tamanos
-import os, sys
-from PIL import Image, ImageDraw, ImageFont
-P = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
-N, V, B = (11, 11, 11, 255), (18, 161, 80, 255), (255, 255, 255, 255)
+# Prepara el logo y los iconos de GROW Envíos a partir del logo original de Marco.
+# Uso: python herramientas/logos.py   (lee herramientas/logo-original.png)
+import os
+from PIL import Image
 
-def marca(lado, fondo=B):
-    S = 4096
-    im = Image.new('RGBA', (S, S), fondo); d = ImageDraw.Draw(im)
-    u = S / 100
-    def p(*pts): return [(x * u, y * u) for x, y in pts]
-    # caja de envío con una flecha verde que sube: paquete + crecer
-    d.polygon(p((50, 7), (72, 31), (58, 31), (58, 50), (42, 50), (42, 31), (28, 31)), fill=V)
-    d.rounded_rectangle(p((16, 56), (84, 90)), radius=6 * u, fill=N)
-    d.polygon(p((16, 58), (27, 40), (36, 40), (27, 58)), fill=N)
-    d.polygon(p((84, 58), (73, 40), (64, 40), (73, 58)), fill=N)
-    d.rounded_rectangle(p((40, 68), (60, 75)), radius=3 * u, fill=B)
-    return im.resize((lado, lado), Image.LANCZOS)
+AQUI = os.path.dirname(os.path.abspath(__file__))
+P = os.path.join(AQUI, '..', 'public')
+B = (255, 255, 255, 255)
 
-def letra(tam):
-    for f in ('C:/Windows/Fonts/segoeuib.ttf', 'C:/Windows/Fonts/arialbd.ttf'):
-        if os.path.exists(f): return ImageFont.truetype(f, tam)
-    return ImageFont.load_default(tam)
+im = Image.open(os.path.join(AQUI, 'logo-original.png')).convert('RGBA')
+# El archivo trae una línea de código suelta arriba (no es parte del logo): se borra esa franja
+im.paste((0, 0, 0, 0), (0, 0, im.width, 40))
+logo = im.crop(im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox())
+logo.save(os.path.join(P, 'grow-envios-logo.png'), optimize=True)
+logo.resize((round(logo.width * 64 / logo.height), 64), Image.LANCZOS).save(os.path.join(P, 'logo-barra.webp'), quality=90, method=6)
 
-if '--solo-tamanos' not in sys.argv:
-    marca(1024).save(os.path.join(P, 'grow-envios-icono.png'))
-    im = Image.new('RGBA', (2400, 420), B); im.alpha_composite(marca(380), (20, 20)); d = ImageDraw.Draw(im); f = letra(200)
-    d.text((440, 90), 'GROW', font=f, fill=N)
-    d.text((440 + d.textlength('GROW ', font=f), 90), 'Envíos', font=f, fill=V)
-    ancho = int(440 + d.textlength('GROW Envíos', font=f) + 50)
-    im.crop((0, 0, ancho, 420)).save(os.path.join(P, 'grow-envios-logo.png'))
+# El icono son las barras y la flecha: todo lo que está antes del primer hueco ancho
+alfa = logo.getchannel('A')
+llenas = [alfa.crop((x, 0, x + 1, logo.height)).getextrema()[1] > 8 for x in range(logo.width)]
+corte, hueco = logo.width, 0
+for x, llena in enumerate(llenas):
+    hueco = 0 if llena else hueco + 1
+    if hueco == 30 and x > logo.width * 0.1:
+        corte = x - 29
+        break
+marca = logo.crop((0, 0, corte, logo.height))
+marca = marca.crop(marca.getbbox())
 
-ic = Image.open(os.path.join(P, 'grow-envios-icono.png')).convert('RGBA')
-for t in (64, 180, 192, 512): ic.resize((t, t), Image.LANCZOS).save(os.path.join(P, 'iconos', f'icono-{t}.png'))
-m = Image.new('RGBA', (512, 512), B); m.alpha_composite(ic.resize((400, 400), Image.LANCZOS), (56, 56)); m.save(os.path.join(P, 'iconos', 'icono-recortable.png'))
+def cuadro(lado, parte):  # marca centrada en un cuadrado blanco; 'parte' = cuánto ocupa
+    S = 1024
+    k = S * parte / max(marca.size)
+    m = marca.resize((round(marca.width * k), round(marca.height * k)), Image.LANCZOS)
+    c = Image.new('RGBA', (S, S), B)
+    c.alpha_composite(m, ((S - m.width) // 2, (S - m.height) // 2))
+    return c.resize((lado, lado), Image.LANCZOS)
+
+cuadro(1024, 0.72).save(os.path.join(P, 'grow-envios-icono.png'), optimize=True)
+for t in (64, 180, 192, 512):
+    cuadro(t, 0.72).save(os.path.join(P, 'iconos', f'icono-{t}.png'), optimize=True)
+cuadro(512, 0.56).save(os.path.join(P, 'iconos', 'icono-recortable.png'), optimize=True)
+print('logo', logo.size, 'marca', marca.size)

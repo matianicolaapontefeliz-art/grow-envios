@@ -1,5 +1,6 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { join, extname, relative } from 'node:path';
 import { RAIZ } from './config.js';
 import { crearNucleo } from './nucleo.js';
@@ -10,12 +11,14 @@ import { CATEGORIAS } from './catalogo.js';
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
-const PAGINAS = /^\/(|buscar|favoritos|carrito|pagar|pasarela\/demo_[\w-]+|entrar|pedidos|pedidos\/\d+|cuenta|legal\/(terminos|privacidad|devoluciones)|panel|p\/[a-z0-9-]+)$/;
+const PAGINAS = /^\/(|buscar|favoritos|carrito|pagar|pasarela\/demo_[\w-]+|entrar|pedidos|pedidos\/\d+|cuenta|legal\/(terminos|privacidad|devoluciones|creditos)|panel|p\/[a-z0-9-]+)$/;
 
 export function crearApp(cfg) {
   const n = crearNucleo(cfg), { b, cripto, pedidos, paises, precios, catalogo, prov, registrar, pagos } = n;
   const archivos = new Map(), pub = join(RAIZ, 'public'); // lista cerrada: nada fuera de /public se puede pedir
-  (function leer(d) { for (const f of readdirSync(d)) { const r = join(d, f); if (statSync(r).isDirectory()) leer(r); else { const c = readFileSync(r); archivos.set('/' + relative(pub, r).replaceAll('\\', '/'), { c, tipo: TIPOS[extname(f)] || 'application/octet-stream', etag: '"' + huella(c).slice(0, 20) + '"' }); } } })(pub);
+  (function leer(d) { for (const f of readdirSync(d)) { const r = join(d, f); if (statSync(r).isDirectory()) leer(r); else { const c = readFileSync(r); const tipo = TIPOS[extname(f)] || 'application/octet-stream', texto_ = /text|javascript|json|svg|manifest/.test(tipo); // fotos y letras ya vienen comprimidas
+    archivos.set('/' + relative(pub, r).replaceAll('\\', '/'), { c, tipo, etag: '"' + huella(c).slice(0, 20) + '"', ...(texto_ ? { br: brotliCompressSync(c), gzip: gzipSync(c) } : {}) }); } } })(pub);
+  const acepta = q => /\bbr\b/.test(q.headers['accept-encoding'] || '') ? 'br' : /\bgzip\b/.test(q.headers['accept-encoding'] || '') ? 'gzip' : null;
 
   const cuenta = new Map(), seguro = cfg.origen.startsWith('https://'), pre = seguro ? '__Host-' : '';
   function limite(k, max, seg) { const t = Date.now(); let x = cuenta.get(k); if (!x || x.v < t) { if (cuenta.size > 2e4) cuenta.clear(); cuenta.set(k, x = { n: 0, v: t + seg * 1e3 }); } if (++x.n > max) throw new Fallo(429, 'MUCHOS_INTENTOS', { espera: Math.ceil((x.v - t) / 1e3) }); }
@@ -94,12 +97,16 @@ export function crearApp(cfg) {
         }
         const out = await r.x.f({ q, s, d, crudo, ip, url, k: r.m[1], cli: ses?.cliente_id });
         if (q.method === 'POST') await pedidos.procesar();
+        // Solo se comprime el catálogo, que es público; las respuestas con datos personales van sin comprimir
+        const como = ruta === '/api/tienda' && acepta(q);
+        if (como) { const c = (como === 'br' ? brotliCompressSync : gzipSync)(JSON.stringify(out), como === 'br' ? { params: { 1: 4 } } : undefined); s.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-encoding': como, vary: 'accept-encoding' }); return s.end(c); }
         return json(200, out ?? {});
       }
       if (q.method !== 'GET' && q.method !== 'HEAD') throw new Fallo(405, 'NO_PERMITIDO');
       const suelto = archivos.get(ruta), a = suelto || archivos.get(ruta === '/panel' ? '/panel.html' : '/index.html');
       if (suelto && q.headers['if-none-match'] === a.etag) { s.writeHead(304); return s.end(); }
-      s.writeHead(suelto || PAGINAS.test(ruta) ? 200 : 404, { 'content-type': a.tipo, etag: a.etag, 'cache-control': /^\/(fuentes|fotos)\//.test(ruta) ? 'public, max-age=604800' : 'no-cache' }); s.end(q.method === 'HEAD' ? undefined : a.c);
+      const como = a.br && acepta(q);
+      s.writeHead(suelto || PAGINAS.test(ruta) ? 200 : 404, { 'content-type': a.tipo, etag: a.etag, 'cache-control': /^\/(fuentes|fotos)\//.test(ruta) ? 'public, max-age=604800' : 'no-cache', ...(como ? { 'content-encoding': como, vary: 'accept-encoding' } : {}) }); s.end(q.method === 'HEAD' ? undefined : como ? a[como] : a.c);
     } catch (e) { if (s.headersSent) return s.destroy(); if (e instanceof Fallo) { if (e.estado === 429) s.setHeader('retry-after', String(e.datos.espera)); if (e.estado === 413) s.setHeader('connection', 'close'); return json(e.estado, { error: e.codigo, datos: e.datos }); } console.error(new Date().toISOString(), e.stack); json(500, { error: 'FALLO_INTERNO' }); }
   });
   srv.requestTimeout = 20000; srv.headersTimeout = 10000;

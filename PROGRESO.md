@@ -12,13 +12,16 @@
 - [x] Segundo paso con el teléfono, datos cifrados, reglas de fraude, registro encadenado, copia diaria.
 - [x] Marca GROW Envíos (nombre, colores, lema, instalación). Separada de GROW Gestión de Ventas.
 - [x] 30 pedidos simulados y 8 pruebas del sistema; recorrido en Chrome con tamaño de celular.
+- [x] Rediseño de la tienda y del panel (rama `rediseno`, sin guardar en commit, sin publicar).
+- [x] Logo de Marco puesto en la app y en los iconos.
+- [x] 60 fotos nuevas con licencia libre (CC BY 4.0, con crédito).
+- [x] Primera pantalla por debajo de 2.5 s en celular simulado (el servidor ahora comprime lo público).
 
 ## Pendiente
-- [ ] Logos definitivos de Marco (los actuales son provisionales, con el mismo nombre de archivo).
-- [ ] Cambiar las fotos de productos: su origen y licencia no están confirmados.
-- [ ] Probar la instalación en un celular de verdad.
+- [ ] Cambiar las fotos de muestra por las del proveedor real antes de vender.
+- [ ] Probar en un celular de verdad y en iPhone (diseño, velocidad e instalación).
 - [ ] Todo lo de docs/VENDER-DE-VERDAD.md.
 
 ## Decisiones
-- Proyecto en `OneDrive\Documentos\Grow envios`, rama `demo`.
+- Proyecto en `OneDrive\Documentos\Grow envios`. La versión anterior al rediseño está en la rama `demo` (etiqueta `antes-del-rediseno`).
 - Claves, base de datos y copias en `%LOCALAPPDATA%\GROW-Envios` (fuera de OneDrive).

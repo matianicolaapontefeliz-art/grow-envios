@@ -1,0 +1,365 @@
+{
+ "ropa-1": {
+  "imagen": "9169Julq8JL",
+  "anuncio": "B07L5C7P4V",
+  "ruta": "3e/3e113930.jpg",
+  "nota": "misma foto"
+ },
+ "ropa-2": {
+  "imagen": "61D65e6ElHL",
+  "anuncio": "B07GS1HV99",
+  "ruta": "f6/f68daac8.jpg",
+  "nota": "misma foto"
+ },
+ "ropa-3": {
+  "imagen": "81gzzYrxZaL",
+  "anuncio": "B07YGJZSY6",
+  "ruta": "77/77bdc8be.jpg",
+  "nota": "misma foto"
+ },
+ "ropa-4": {
+  "imagen": "81yE9fQQe4L",
+  "anuncio": "B07RC6TMQ6",
+  "ruta": "3a/3a380699.jpg",
+  "nota": "misma foto"
+ },
+ "ropa-5": {
+  "imagen": "71sOFRLwGYL",
+  "anuncio": "B08DKWTN5V",
+  "ruta": "eb/eb1b4c84.jpg",
+  "nota": "misma foto"
+ },
+ "ropa-6": {
+  "imagen": "71uwVpjrX2L",
+  "anuncio": "B08GFD4JFH",
+  "ruta": "b7/b7a7a611.jpg",
+  "nota": "misma foto"
+ },
+ "calzado-1": {
+  "imagen": "61pbu1-EZdL",
+  "anuncio": "B07QH15Z3G",
+  "ruta": "01/01cd39d4.jpg",
+  "nota": "cambiada por otra toma parecida"
+ },
+ "calzado-2": {
+  "imagen": "715yofttkEL",
+  "anuncio": "B07YV75B7R",
+  "ruta": "28/2865ca33.jpg",
+  "nota": "misma foto",
+  "suelo": 0.618
+ },
+ "calzado-3": {
+  "imagen": "71+pNj-C1iL",
+  "anuncio": "B07856RTF2",
+  "ruta": "37/37db416a.jpg",
+  "nota": "misma foto",
+  "suelo": 0.524
+ },
+ "calzado-4": {
+  "imagen": "71oODJCTTnL",
+  "anuncio": "B07TJ1DKHF",
+  "ruta": "95/950ff680.jpg",
+  "nota": "misma foto",
+  "suelo": 0.762
+ },
+ "calzado-5": {
+  "imagen": "81DBi9GQGHL",
+  "anuncio": "B07YXBSP79",
+  "ruta": "1c/1ca0bf99.jpg",
+  "nota": "misma foto"
+ },
+ "calzado-6": {
+  "imagen": "81ctXTw6aDL",
+  "anuncio": "B07PGMSL4D",
+  "ruta": "d3/d3ebee78.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-1": {
+  "imagen": "91FSyFS3olL",
+  "anuncio": "B07JKJP7Q9",
+  "ruta": "83/833cd34d.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-2": {
+  "imagen": "81PLth8cEkL",
+  "anuncio": "B07GNNPB38",
+  "ruta": "11/1138a8c1.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-3": {
+  "imagen": "81QuV7Vk-9L",
+  "anuncio": "B07JM6GHC8",
+  "ruta": "60/60b1b8bd.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-4": {
+  "imagen": "71RnsaI7V4L",
+  "anuncio": "B07B8NW6GG",
+  "ruta": "23/23b0cd12.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-5": {
+  "imagen": "61NhbWSyNxL",
+  "anuncio": "B07QC8CGK5",
+  "ruta": "17/17baafd0.jpg",
+  "nota": "misma foto"
+ },
+ "hogar-6": {
+  "imagen": "A1lAxsxCuTL",
+  "anuncio": "B073GCWSX8",
+  "ruta": "1b/1bd2c385.jpg",
+  "nota": "misma foto"
+ },
+ "cocina-1": {
+  "imagen": "717aADFL2CL",
+  "anuncio": "B07Y58P4YC",
+  "ruta": "0d/0d40cd4e.jpg",
+  "nota": "misma foto"
+ },
+ "cocina-2": {
+  "imagen": "61BI6OZacxL",
+  "anuncio": "B0813ZQMMY",
+  "ruta": "eb/eba54e7d.jpg",
+  "nota": "cambiada por otra toma parecida"
+ },
+ "cocina-3": {
+  "imagen": "81A8YPeQlRL",
+  "anuncio": "B07QB79FTP",
+  "ruta": "84/84b79e6d.jpg",
+  "nota": "misma foto"
+ },
+ "cocina-4": {
+  "imagen": "81aQLos9JeL",
+  "anuncio": "B06XZX9DXS",
+  "ruta": "fe/fe07e3f0.jpg",
+  "nota": "misma foto"
+ },
+ "cocina-5": {
+  "imagen": "81OnmCqXW7L",
+  "anuncio": "B07H2GBNK5",
+  "ruta": "47/47bf4e64.jpg",
+  "nota": "misma foto"
+ },
+ "cocina-6": {
+  "imagen": "71nPTSV70iL",
+  "anuncio": "B07JVND32N",
+  "ruta": "ec/ec456267.jpg",
+  "nota": "misma foto"
+ },
+ "tecnologia-1": {
+  "imagen": "71PHMCTs2eL",
+  "anuncio": "B07FDCDQMM",
+  "ruta": "32/3279ae71.jpg",
+  "nota": "misma foto"
+ },
+ "tecnologia-2": {
+  "imagen": "71obE6ROaLL",
+  "anuncio": "B07RT6B1GN",
+  "ruta": "ef/ef279290.jpg",
+  "nota": "cambiada por otra toma parecida"
+ },
+ "tecnologia-3": {
+  "imagen": "71GWP0fImhL",
+  "anuncio": "B07PWYBT27",
+  "ruta": "1e/1e36d4f0.jpg",
+  "nota": "misma foto"
+ },
+ "tecnologia-4": {
+  "imagen": "61xVXvejwYL",
+  "anuncio": "B07V7R5YBH",
+  "ruta": "10/1064aa0d.jpg",
+  "nota": "misma foto"
+ },
+ "tecnologia-5": {
+  "imagen": "61GeUkB5FRL",
+  "anuncio": "B07DQYSM3P",
+  "ruta": "40/40a056b3.jpg",
+  "nota": "misma foto"
+ },
+ "tecnologia-6": {
+  "imagen": "713KbF2B8aL",
+  "anuncio": "B07CPZ3H27",
+  "ruta": "7e/7e82aa39.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-1": {
+  "imagen": "61XM9UNz2DL",
+  "anuncio": "B083B79J4V",
+  "ruta": "f3/f36b1dd9.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-2": {
+  "imagen": "91DgDgnuTFL",
+  "anuncio": "B019GBLAPC",
+  "ruta": "80/80a20147.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-3": {
+  "imagen": "71neiE25sXL",
+  "anuncio": "B01KNM0O0U",
+  "ruta": "ca/caf840e4.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-4": {
+  "imagen": "61+JT9oOLKL",
+  "anuncio": "B07DW88S8G",
+  "ruta": "15/15bac372.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-5": {
+  "imagen": "51TptjBFWQL",
+  "anuncio": "B0897CZ1MS",
+  "ruta": "45/459a4de9.jpg",
+  "nota": "misma foto"
+ },
+ "mascotas-6": {
+  "imagen": "71XkQDXey7L",
+  "anuncio": "B07FW5MQSW",
+  "ruta": "8c/8c7dd1fa.jpg",
+  "nota": "misma foto"
+ },
+ "deportes-1": {
+  "imagen": "81CFwo7Kl0L",
+  "anuncio": "B07GJYCVQM",
+  "ruta": "49/49f80e16.jpg",
+  "nota": "misma foto"
+ },
+ "deportes-2": {
+  "imagen": "810L1CHPgQL",
+  "anuncio": "B01LR5RK0Y",
+  "ruta": "91/9101235d.jpg",
+  "nota": "misma foto"
+ },
+ "deportes-3": {
+  "imagen": "81t-i8u07-L",
+  "anuncio": "B07QMHTBHN",
+  "ruta": "6f/6fffb1b8.jpg",
+  "nota": "misma foto"
+ },
+ "deportes-4": {
+  "imagen": "614dMA92gVL",
+  "anuncio": "B07DD81K9Q",
+  "ruta": "99/993d89c7.jpg",
+  "nota": "cambiada por otra toma parecida"
+ },
+ "deportes-5": {
+  "imagen": "817o+moYywL",
+  "anuncio": "B01881TL3Y",
+  "ruta": "28/28f151cc.jpg",
+  "nota": "misma foto"
+ },
+ "deportes-6": {
+  "imagen": "71dTav6y6iL",
+  "anuncio": "B08FHBN41P",
+  "ruta": "39/393069fb.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-1": {
+  "imagen": "91h3JqMgGsL",
+  "anuncio": "B081ZKW4SZ",
+  "ruta": "e1/e1bd7738.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-2": {
+  "imagen": "91-6uHzZ5nL",
+  "anuncio": "B081ZKHR1H",
+  "ruta": "a8/a8e7e385.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-3": {
+  "imagen": "81qnnjyGFhL",
+  "anuncio": "B085D5MQ13",
+  "ruta": "4d/4d910e5d.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-4": {
+  "imagen": "61FMmuyl3vL",
+  "anuncio": "B07TC3R3QL",
+  "ruta": "06/06331e7b.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-5": {
+  "imagen": "51KvgX7HKUL",
+  "anuncio": "B07TC3NHG1",
+  "ruta": "df/dffe0d0d.jpg",
+  "nota": "misma foto"
+ },
+ "juguetes-6": {
+  "imagen": "61f6t-ilR6L",
+  "anuncio": "B07THV4NVV",
+  "ruta": "49/49e2aef8.jpg",
+  "nota": "misma foto"
+ },
+ "belleza-1": {
+  "imagen": "61Rehbgy4XL",
+  "anuncio": "B07JCNLHHS",
+  "ruta": "bc/bc0fc9b2.jpg",
+  "nota": "cambiada por otra toma parecida"
+ },
+ "belleza-2": {
+  "imagen": "91DYcLxwcJL",
+  "anuncio": "B07ZZB6QR3",
+  "ruta": "aa/aacdde14.jpg",
+  "nota": "misma foto"
+ },
+ "belleza-3": {
+  "imagen": "91F1IaSgPAL",
+  "anuncio": "B07GJRC7KN",
+  "ruta": "56/56f0352d.jpg",
+  "nota": "misma foto"
+ },
+ "belleza-4": {
+  "imagen": "71m7J5NGINL",
+  "anuncio": "B07FFTPYBY",
+  "ruta": "91/9169e290.jpg",
+  "nota": "misma foto"
+ },
+ "belleza-5": {
+  "imagen": "81bcZ51kGiL",
+  "anuncio": "B07W81P3QG",
+  "ruta": "53/53eb9b51.jpg",
+  "nota": "misma foto"
+ },
+ "belleza-6": {
+  "imagen": "71bdVChah0L",
+  "anuncio": "B081F7KBCL",
+  "ruta": "94/94716b2f.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-1": {
+  "imagen": "A15z+gCEnjL",
+  "anuncio": "B015X2NI3K",
+  "ruta": "eb/eb2ce6f1.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-2": {
+  "imagen": "91eVkI0ZYVL",
+  "anuncio": "B086QCHPCS",
+  "ruta": "41/41c97430.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-3": {
+  "imagen": "71TjeLdd3dL",
+  "anuncio": "B07TWFCV44",
+  "ruta": "89/8993d0a8.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-4": {
+  "imagen": "71HiARFawRL",
+  "anuncio": "B07TK1XYWL",
+  "ruta": "c2/c2f9cd7e.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-5": {
+  "imagen": "8105fC448NS",
+  "anuncio": "B000NJBMZA",
+  "ruta": "16/169ee0d8.jpg",
+  "nota": "misma foto"
+ },
+ "herramientas-6": {
+  "imagen": "51Zm+O+Bc3L",
+  "anuncio": "B077K6G4FB",
+  "ruta": "4e/4ec2ea66.jpg",
+  "nota": "misma foto"
+ }
+}

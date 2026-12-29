@@ -20,34 +20,36 @@ const ctx = await nav.newContext(iphone ? pw.devices['iPhone 13'] : pw.devices['
 const p = await ctx.newPage(), errores = [], casos = [];
 p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/401|402|409|ERR_INTERNET_DISCONNECTED/.test(m.text())) errores.push(m.text()); });
 const caso = (n, bien, d = '') => { casos.push(bien); console.log(`${bien ? 'BIEN ' : 'FALLA'}  ${n}${d ? '  [' + d + ']' : ''}`); };
-const foto = async (n, completa) => { await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].filter(i => i.getBoundingClientRect().top < innerHeight).every(i => i.complete)); const antes = p.viewportSize(); if (completa) { const alto = await p.evaluate(() => document.documentElement.scrollHeight); await p.setViewportSize({ width: antes.width, height: Math.max(antes.height, alto) }); } await p.waitForFunction(() => getComputedStyle(document.getElementById('nota')).visibility === 'hidden'); await p.screenshot({ path: join(fotos, `${iphone ? 'iphone-' : ''}${n}.png`) }); if (completa) await p.setViewportSize(antes); };
-const fotosBien = async n => caso(`${n}: las fotos se ven cuadradas, sin estirar`, await p.evaluate(() => [...document.querySelectorAll('.ficha img, .producto>img')].every(i => { const r = i.getBoundingClientRect(); return Math.abs(r.width - r.height) < 2; })));
+const foto = async (n, completa) => { await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.left < innerWidth; }).every(i => i.complete)); const antes = p.viewportSize(); if (completa) { const alto = await p.evaluate(() => document.documentElement.scrollHeight); await p.setViewportSize({ width: antes.width, height: Math.max(antes.height, alto) }); } await p.waitForFunction(() => getComputedStyle(document.getElementById('nota')).visibility === 'hidden'); await p.screenshot({ path: join(fotos, `${iphone ? 'iphone-' : ''}${n}.png`) }); if (completa) await p.setViewportSize(antes); };
+const fotosBien = async n => caso(`${n}: las fotos no salen estiradas`, await p.evaluate(() => [...document.querySelectorAll('main img')].filter(i => i.naturalWidth && i.getBoundingClientRect().width).every(i => { const r = i.getBoundingClientRect(); return getComputedStyle(i).objectFit === 'contain' || Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) < 0.03; })));
 const sinDesborde = async n => caso(`${n}: nada se sale de la pantalla`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
 try {
   await p.goto(url); await p.getByRole('heading', { name: 'Compra fácil. Te llega a casa.' }).waitFor(); await p.locator('.ficha img').first().waitFor();
   await p.waitForTimeout(600); await foto('1-inicio'); await sinDesborde('Inicio'); await fotosBien('Inicio');
   await p.locator('.ficha', { hasText: 'Sartén' }).click(); await p.getByRole('button', { name: 'Agregar al carrito' }).waitFor(); await foto('2-producto'); await sinDesborde('Producto'); await fotosBien('Producto');
+  caso('Producto: el botón de agregar se ve entero, sin taparlo el menú', await p.evaluate(() => { const b = document.querySelector('.accion .btn').getBoundingClientRect(), m = document.querySelector('.pie').getBoundingClientRect(); return b.bottom <= m.top && b.top >= 0; }));
+  await p.getByText('ya incluido en el precio').waitFor(); caso('Producto: muestra fecha de entrega y costo de envío', (await p.locator('.datos').innerText()).includes('Llega entre'));
   await p.getByRole('button', { name: 'Agregar al carrito' }).click();
   await p.locator('nav.pie a', { hasText: 'Inicio' }).click(); await p.locator('.ficha', { hasText: 'Jarrón' }).click(); await p.getByRole('button', { name: 'Agregar al carrito' }).click();
   await p.locator('nav.pie a', { hasText: 'Carrito' }).click(); await p.getByText('Total a pagar').waitFor(); await p.waitForTimeout(500); await foto('3-carrito', true); await sinDesborde('Carrito');
   await p.getByRole('button', { name: 'Continuar al pago' }).click();
-  const crear = p.locator('form', { has: p.getByRole('heading', { name: 'Crear cuenta' }) });
+  await p.getByRole('tab', { name: 'Crear cuenta' }).click(); const crear = p.locator('form[data-modo=crear]');
   await crear.locator('[name=nombre]').fill('Persona de Prueba'); await crear.locator('[name=correo]').fill('prueba@ejemplo.test'); await crear.locator('[name=clave]').fill('contraseña-larga'); await crear.locator('button').click();
   await p.locator('[name=provincia]').waitFor();
   for (const [c, v] of [['telefono', '809-555-0142'], ['documento', '402-0000000-4'], ['calle', 'Calle El Sol 10'], ['ciudad', 'Santiago']]) await p.locator(`[name=${c}]`).fill(v);
   await p.locator('[name=provincia]').selectOption('Santiago');
-  await p.locator('form button[type=submit]').click(); await p.getByRole('button', { name: 'Simular pago rechazado' }).click(); await p.getByText('Pago rechazado. No se te cobró').waitFor();
+  await p.locator('button[form=envio]').click(); await p.getByRole('button', { name: 'Simular pago rechazado' }).click(); await p.getByText('Pago rechazado. No se te cobró').waitFor();
   caso('Pago rechazado se le explica al cliente', true);
-  await p.getByRole('button', { name: 'Simular pago aprobado' }).click(); await p.locator('.pasos').waitFor();
+  await p.getByRole('button', { name: 'Simular pago aprobado' }).click(); await p.locator('.tiempo').waitFor();
   caso('Compra completa desde el celular', /pedidos\/\d+/.test(p.url()));
   await p.waitForTimeout(4200); await foto('5-mi-pedido', true); await sinDesborde('Pedido');
 
   // Otros países
   await p.locator('nav.pie a', { hasText: 'Inicio' }).click(); await p.locator('header select').selectOption('US'); await p.getByRole('heading', { name: 'Shop easy. It arrives at your door.' }).waitFor();
-  caso('Estados Unidos: inglés y dólares', (await p.locator('.ficha strong').first().textContent()).startsWith('$'));
+  caso('Estados Unidos: inglés y dólares', (await p.locator('.ficha .precio-ficha').first().evaluate(e => e.lastChild.textContent)).startsWith('$'));
   await p.locator('header select').selectOption('ES'); await p.getByRole('heading', { name: 'Compra fácil. Te llega a casa.' }).waitFor();
-  caso('España: español y euros', (await p.locator('.ficha strong').first().textContent()).includes('€'));
+  caso('España: español y euros', (await p.locator('.ficha .precio-ficha').first().textContent()).includes('€'));
   await p.locator('header select').selectOption('DO');
 
   // Instalación

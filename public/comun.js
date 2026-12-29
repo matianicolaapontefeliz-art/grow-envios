@@ -1,17 +1,65 @@
 export function h(sel, props, ...hijos) {
   const [etiqueta, ...clases] = sel.split('.'), e = document.createElement(etiqueta || 'div');
   if (clases.length) e.className = clases.join(' ');
-  if (props && (props.constructor !== Object)) { hijos.unshift(props); props = null; }
+  if (props != null && props !== false && props.constructor !== Object) { hijos.unshift(props); props = null; }
   for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k in e && typeof v !== 'string') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
   e.append(...hijos.flat(Infinity).filter(x => x != null && x !== false));
   return e;
 }
+
+// Iconos propios de GROW Envíos: cuadrícula de 24, trazo de 2 con puntas redondas.
+const TRAZOS = {
+  inicio: 'M4 11 12 4l8 7M6 10v10h12V10M10 20v-5h4v5',
+  buscar: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20',
+  carrito: 'M3 4h2l2.4 11.2h10.2L20 7H6M9 20h.01M17 20h.01',
+  pedidos: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8M8 6l8 4',
+  cuenta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5',
+  corazon: 'M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.400 12 20 12 20z',
+  atras: 'M19 12H5M11 6l-6 6 6 6',
+  mas: 'M12 5v14M5 12h14',
+  menos: 'M5 12h14',
+  basura: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',
+  bien: 'M5 12.5l4.5 4.5L19 7.5',
+  cerrar: 'M6 6l12 12M18 6 6 18',
+  camion: 'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  volver: 'M9 8 5 12l4 4M5 12h10a4 4 0 0 0 0-8h-2',
+  escudo: 'M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6zM9 12l2 2 4-4',
+  abajo: 'M6 9l6 6 6-6',
+  alerta: 'M12 4 3 20h18zM12 10v4M12 17h.01',
+  mundo: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
+  todo: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z',
+  telefono: 'M8 3h8v18H8zM11 18h2',
+  salir: 'M10 4H5v16h5M14 8l4 4-4 4M18 12H9',
+};
+export function icono(nombre, tam = 24) {
+  const ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), t = document.createElementNS(ns, 'path');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: tam, height: tam, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false' })) s.setAttribute(k, v);
+  t.setAttribute('d', TRAZOS[nombre]); s.append(t);
+  return s;
+}
+
 export async function api(ruta, cuerpo) {
   const r = await fetch('/api/' + ruta, cuerpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', 'x-grow-envios': '1' }, body: JSON.stringify(cuerpo) });
   const d = await r.json().catch(() => ({ error: 'FALLO_INTERNO' }));
   if (!r.ok) throw Object.assign(new Error(d.error), { codigo: d.error, datos: d.datos });
   return d;
 }
+
+// Aviso breve abajo. "enlace" es opcional: un elemento para seguir (por ejemplo, Ver carrito)
 let reloj;
-export function nota(t, mal) { const n = document.getElementById('nota'); n.textContent = t; n.className = 'ver' + (mal ? ' mal' : ''); clearTimeout(reloj); reloj = setTimeout(() => { n.className = ''; }, 4000); }
+export function nota(texto, mal, enlace) {
+  const n = document.getElementById('nota');
+  n.replaceChildren(h('span', texto), ...(enlace ? [enlace] : []));
+  n.className = 'ver' + (mal ? ' mal' : '');
+  clearTimeout(reloj); reloj = setTimeout(() => { n.className = ''; }, 4000);
+}
 export const fecha = (t, idioma) => new Date(t).toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-DO', { day: 'numeric', month: 'short' });
+
+// Botón con estado "cargando" mientras trabaja y "error" si falla
+export function boton(contenido, accion, clase = '', extra = {}, alFallar = () => {}) {
+  return h('button.btn' + (clase && '.' + clase), { type: 'button', ...extra, onclick: async e => {
+    const b = e.currentTarget; if (b.dataset.ocupado) return; // un doble toque no repite la acción
+    b.dataset.ocupado = '1'; const espera = setTimeout(() => b.setAttribute('aria-busy', 'true'), 120);
+    try { await accion(b); } catch (x) { b.classList.add('fallo'); setTimeout(() => b.classList.remove('fallo'), 1600); alFallar(x); } finally { clearTimeout(espera); delete b.dataset.ocupado; b.removeAttribute('aria-busy'); }
+  } }, contenido);
+}

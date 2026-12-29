@@ -24,12 +24,21 @@ No lo he probado en un teléfono real. Con cable USB y la depuración USB activa
 - `npm run respaldo` — copia cifrada ahora
 - `node src/respaldos.js recuperar <copia> <archivo-nuevo>`
 - `node pruebas/navegador.js <carpeta de playwright-core>` — recorrido en celular simulado y capturas
-- `python herramientas/logos.py --solo-tamanos` — después de poner tus logos en `public/`
+- `python herramientas/logos.py` — vuelve a sacar los logos e iconos desde `herramientas/logo-original.png`
+- `python herramientas/fotos.py` — vuelve a preparar las 60 fotos según `datos/fotos.json`
+- `node herramientas/capturas.js <carpeta de playwright-core>` — capturas de todas las pantallas en `capturas/despues`
+- `node herramientas/velocidad.js <carpeta de playwright-core>` — tiempo de la primera pantalla con internet de celular simulado
 
 ## Carpetas
 `src/` sistema · `src/proveedores/` conexiones · `public/` app y panel · `datos/` catálogo · `docs/` investigación
 
 Las claves están en `%LOCALAPPDATA%\GROW-Envios\.env`. Sin ese archivo no se pueden leer los datos ni las copias.
 
+## Diseño
+Todo el diseño está en un solo archivo: `public/estilos.css` (colores, letra, espacios, botones, tarjetas, campos y estados). Los iconos propios están en `public/comun.js`.
+
+## Fotos
+Las fotos son de muestra: colección Amazon Berkeley Objects, licencia CC BY 4.0, crédito Amazon.com (se ve en "Créditos de fotos"). Son productos de otras marcas: **antes de vender hay que cambiarlas por las fotos de tu proveedor.**
+
 ## Cambiar de logo
-Reemplaza `public/grow-envios-logo.png` y `public/grow-envios-icono.png` (cuadrado, 1024×1024), corre el comando de arriba y reinicia.
+Reemplaza `herramientas/logo-original.png`, corre `python herramientas/logos.py`, revisa el resultado y reinicia. El programa está ajustado a la forma del logo actual: con otro dibujo puede necesitar cambios.
