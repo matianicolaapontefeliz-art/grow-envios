@@ -1,7 +1,7 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Las mejoras de abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub; la rama que GitHub muestra al entrar sigue siendo `nube` (versión anterior).
+Las mejoras de abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
 ## Mejoras para calidad profesional (rama `mejoras`)
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de mejoras` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-mejoras`.
@@ -40,7 +40,6 @@ Las mejoras de abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `me
 - [x] Publicada en modo demo: https://grow-envios.whatsapp-servidor.workers.dev (Cloudflare gratis, rama `nube`).
 
 ## Pendiente
-- [ ] Decidir si GitHub muestra `mejoras` al entrar (hoy muestra `nube`).
 - [ ] Acelerar más el inicio: en la tienda publicada, en celular simulado, dio 2.08, 2.72 y 3.03 s (la meta es menos de 2.5 s).
 - [ ] Cambiar las fotos de muestra por las del proveedor real antes de vender.
 - [ ] Probar en un celular de verdad y en iPhone (diseño, velocidad e instalación).
