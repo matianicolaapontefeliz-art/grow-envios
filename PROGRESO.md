@@ -1,9 +1,10 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Lo publicado es la rama `nitidez` (29/12, commit 811b8e4, versión 5120d34f, con permiso de Marco), subida también a GitHub. Para volver a la versión publicada anterior: `npx wrangler rollback 218212a9-f010-47aa-b213-6f2e4dce7d4b`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+Lo publicado es la rama `mercado` (29/12, commit 68f390d, versión b6bc42fb, con permiso de Marco), subida también a GitHub. Antes estuvo publicada `nitidez` (commit 811b8e4, versión 5120d34f). Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
-## Rediseño «Un mercado que se mueve» (rama `mercado`)
+## Rediseño «Un mercado que se mueve» (rama `mercado`, publicada en modo demo el 29/12)
+- [x] Publicado con permiso de Marco: commit 68f390d, versión b6bc42fb. Para volver al diseño anterior: `npx wrangler rollback 5120d34f-674f-4dee-8561-d38bcc94cc9a`. En la tienda publicada: 599 de 599 archivos iguales, y vista rápida, agregar, quitar, deshacer y abrir el pago probados en 390 y 1440 px.
 - [x] Copia de antes: carpeta `GROW-Envios-copia-antes-de-mercado` y etiqueta `antes-de-mercado`.
 - [x] Estilos nuevos en `public/mercado.css`; formas y colores de cada categoría en `public/formas.js`; vista rápida en `public/vista.js`. El panel no cambia.
 - [x] 144 productos recortados con `herramientas/recortes.py` (lista en `datos/recortes.txt`). Los que no salieron limpios van sobre una hoja blanca.
