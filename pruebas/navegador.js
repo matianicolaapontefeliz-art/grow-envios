@@ -27,21 +27,20 @@ const sinDesborde = async n => caso(`${n}: nada se sale de la pantalla`, await p
 try {
   await p.goto(url); await p.getByRole('heading', { name: 'Compra fácil. Te llega a casa.' }).waitFor(); await p.locator('.ficha img').first().waitFor();
   await p.waitForTimeout(600); await foto('1-inicio'); await sinDesborde('Inicio'); await fotosBien('Inicio');
-  await p.locator('.ficha', { hasText: 'Sartén' }).click(); await p.getByRole('button', { name: 'Agregar al carrito' }).waitFor(); await foto('2-producto'); await sinDesborde('Producto'); await fotosBien('Producto');
+  await p.goto(url + '/buscar?q=sartén'); await p.locator('.ficha', { hasText: 'Sartén' }).first().click(); await p.getByRole('button', { name: 'Agregar al carrito' }).waitFor(); await foto('2-producto'); await sinDesborde('Producto'); await fotosBien('Producto');
   caso('Producto: el botón de agregar se ve entero, sin taparlo el menú', await p.evaluate(() => { const b = document.querySelector('.accion .btn').getBoundingClientRect(), m = document.querySelector('.pie').getBoundingClientRect(); return b.bottom <= m.top && b.top >= 0; }));
-  await p.getByText('ya incluido en el precio').waitFor(); caso('Producto: muestra fecha de entrega y costo de envío', (await p.locator('.datos').innerText()).includes('Llega entre'));
+  await p.getByText('ya incluido en el precio').waitFor(); caso('Producto: muestra fecha de entrega y costo de envío', (await p.locator('.datos').first().innerText()).includes('Llega entre'));
   await p.getByRole('button', { name: 'Agregar al carrito' }).click();
   await p.goto(url + '/p/hogar-3'); await p.getByRole('button', { name: 'Agregar al carrito' }).click();
   await p.locator('nav.pie a', { hasText: 'Carrito' }).click(); await p.getByText('Total a pagar').waitFor(); await p.waitForTimeout(500); await foto('3-carrito', true); await sinDesborde('Carrito');
   await p.getByRole('button', { name: 'Continuar al pago' }).click();
-  await p.getByRole('tab', { name: 'Crear cuenta' }).click(); const crear = p.locator('form[data-modo=crear]');
-  await crear.locator('[name=nombre]').fill('Persona de Prueba'); await crear.locator('[name=correo]').fill('prueba@ejemplo.test'); await crear.locator('[name=clave]').fill('contraseña-larga'); await crear.locator('button').click();
-  await p.locator('[name=provincia]').waitFor();
-  for (const [c, v] of [['telefono', '809-555-0142'], ['documento', '402-0000000-4'], ['calle', 'Calle El Sol 10'], ['ciudad', 'Santiago']]) await p.locator(`[name=${c}]`).fill(v);
+  await p.locator('[name=provincia]').waitFor(); caso('Se compra sin crear cuenta', !await p.locator('input[type=password]').count());
+  for (const [c, v] of [['correo', 'prueba@ejemplo.test'], ['nombre', 'Persona de Prueba'], ['telefono', '809-555-0142'], ['documento', '402-0000000-4'], ['calle', 'Calle El Sol 10'], ['ciudad', 'Santiago']]) await p.locator(`#envio [name=${c}]`).fill(v);
   await p.locator('[name=provincia]').selectOption('Santiago');
-  await p.locator('button[form=envio]').click(); await p.getByRole('button', { name: 'Simular pago rechazado' }).click(); await p.getByText('Pago rechazado. No se te cobró').waitFor();
+  await p.reload(); await p.locator('[name=provincia]').waitFor(); caso('Si se recarga la página no se pierde lo escrito', await p.locator('#envio [name=calle]').inputValue() === 'Calle El Sol 10' && await p.locator('#envio [name=correo]').inputValue() === 'prueba@ejemplo.test');
+  await p.getByRole('button', { name: 'Elegir entrega' }).click(); await p.getByRole('button', { name: 'Revisar pedido' }).click(); await p.getByLabel('Pago rechazado').check(); await p.getByRole('button', { name: 'Confirmar pedido' }).click(); await p.getByText('El pago no pasó').waitFor();
   caso('Pago rechazado se le explica al cliente', true);
-  await p.getByRole('button', { name: 'Simular pago aprobado' }).click(); await p.locator('.tiempo').waitFor();
+  await p.getByRole('button', { name: 'Pagar ahora' }).click(); await p.getByRole('button', { name: 'Simular pago aprobado' }).click(); await p.locator('.tiempo').waitFor();
   caso('Compra completa desde el celular', /pedidos\/\d+/.test(p.url()));
   await p.waitForTimeout(4200); await foto('5-mi-pedido', true); await sinDesborde('Pedido');
 
@@ -77,9 +76,9 @@ try {
   await p.goto(url + '/panel'); await p.locator('[name=clave]').fill('clave-de-prueba-123'); await p.locator('[name=codigo]').fill('000000'); await p.getByRole('button', { name: 'Entrar' }).click();
   await p.locator('#nota.mal').waitFor(); caso('Sin el código del teléfono no entra', await p.locator('[name=clave]').isVisible());
   await p.locator('[name=codigo]').fill(totp(secreto, Math.floor(Date.now() / 30000))); await p.getByRole('button', { name: 'Entrar' }).click();
-  await p.getByRole('heading', { name: /Problemas primero/ }).waitFor(); await p.waitForTimeout(4200); await foto('4-mi-panel', true); await sinDesborde('Panel');
-  await p.getByRole('button', { name: 'Reembolsar paquete' }).click(); await p.getByText('No hay problemas pendientes.').waitFor(); caso('Resolver un problema desde el panel', true);
-  for (const v of ['Pedidos', 'Países', 'Proveedores', 'Productos', 'Avisos', 'Registro']) { await p.getByRole('button', { name: v, exact: true }).click(); await sinDesborde('Panel ' + v); }
+  await p.getByRole('heading', { name: /Necesita tu atención/ }).waitFor(); await p.waitForTimeout(4200); await foto('4-mi-panel', true); await sinDesborde('Panel');
+  await p.getByRole('button', { name: 'Reembolsar paquete' }).click(); await p.waitForFunction(() => !document.querySelector('#atencion [data-pedido]')); caso('Resolver un problema desde el panel', true);
+  for (const v of ['Ventas', 'Pedidos', 'Productos', 'Ofertas', 'Clientes', 'Proveedores', 'Ajustes']) { await p.getByRole('button', { name: v, exact: true }).click(); await p.locator('.contenido h1', { hasText: v }).waitFor(); await p.waitForLoadState('networkidle'); await foto('panel-' + v.toLowerCase()); await sinDesborde('Panel ' + v); }
   caso('Sin errores de JavaScript', !errores.length, errores.join(' | '));
 } catch (e) { caso('El recorrido terminó', false, e.message.split('\n')[0] + ' ' + errores.join(' | ')); await foto('fallo').catch(() => {}); }
 await nav.close(); app.srv.close(); app.b.cruda.close(); rmSync(dir, { recursive: true, force: true });

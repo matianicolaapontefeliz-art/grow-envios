@@ -1,9 +1,10 @@
 // Catálogo propio. Las existencias y costos son una COPIA de lo que dice cada proveedor;
 // se vuelve a preguntar en vivo justo antes de mandarle el pedido.
-export const CATEGORIAS = { ropa: ['Ropa', 'Clothing'], calzado: ['Calzado y bolsos', 'Shoes & bags'], hogar: ['Hogar', 'Home'], cocina: ['Cocina', 'Kitchen'], tecnologia: ['Tecnología', 'Tech'], mascotas: ['Mascotas', 'Pets'], deportes: ['Deportes', 'Sports'], juguetes: ['Juguetes', 'Toys'], belleza: ['Belleza', 'Beauty'], herramientas: ['Herramientas', 'Tools'] };
+import { clasificar } from './categorias.js';
+
 // Un artículo de cada lado sin existencias, para que se vea cómo queda "Agotado"
 const AGOTADOS = new Set(['hogar-14', 'juguetes-15']);
-const DIA = 864e5, HORA = 36e5;
+const DIA = 864e5, HORA = 36e5, TANDA = 500;
 
 export function crearCatalogo(b, prov, cfg) {
   const leer = f => cfg.plataforma.leerDatos(f).trim().split(/\r?\n/).map(l => l.split('|'));
@@ -36,20 +37,54 @@ export function crearCatalogo(b, prov, cfg) {
     });
     b.hacer("INSERT OR IGNORE INTO marcas VALUES('catalogo200',?)", cfg.ahora());
   });
+  // Los productos sin lugar en la tienda se colocan en su subcategoría
+  function ordenar() {
+    b.trato(() => { for (const p of b.todos('SELECT id,cat,nombre FROM productos WHERE id NOT IN (SELECT producto_id FROM clasificacion)')) b.hacer('INSERT INTO clasificacion VALUES(?,?,?)', p.id, ...clasificar(p.id, p.cat, p.nombre)); });
+  }
+  ordenar();
+
+  let version = 1, memoria = null;
+  const FICHA = 'SELECT p.*, p.cat tipo, c.cat, c.sub, COALESCE(d.creado,0) creado FROM productos p JOIN clasificacion c ON c.producto_id=p.id LEFT JOIN detalles d ON d.producto_id=p.id';
+  // Productos con sus opciones y lo que ofrece cada proveedor, en pocas consultas: Map(id → { x, variantes:[{…, ofertas}] })
+  function leerProductos(ids) {
+    const m = new Map(), de = new Map();
+    const juntar = (ps, vs, es) => {
+      for (const x of ps) m.set(x.id, { x, variantes: [] });
+      for (const v of vs) { const y = { ...v, ofertas: [] }; de.set(v.id, y); m.get(v.producto_id)?.variantes.push(y); }
+      for (const e of es) de.get(e.variante_id)?.ofertas.push(e);
+    };
+    if (!ids) juntar(b.todos(FICHA + ' ORDER BY p.orden'), b.todos('SELECT * FROM variantes ORDER BY id'), b.todos('SELECT variante_id,proveedor,sku,costo,existencia FROM enlaces ORDER BY variante_id,proveedor'));
+    else for (const id of ids) juntar(b.todos(FICHA + ' WHERE p.id=?', id), b.todos('SELECT * FROM variantes WHERE producto_id=? ORDER BY id', id), b.todos('SELECT e.variante_id,e.proveedor,e.sku,e.costo,e.existencia FROM enlaces e JOIN variantes v ON v.id=e.variante_id WHERE v.producto_id=? ORDER BY e.variante_id,e.proveedor', id));
+    return m;
+  }
+
   return {
-    async sincronizar() { // trae costos y existencias de cada proveedor activo
-      let bien = 0, cambios = 0;
+    // Trae costos y existencias de cada proveedor activo. Solo escribe lo que cambió y dice qué productos fueron.
+    async sincronizar() {
+      let bien = 0; const cambiados = new Set();
       for (const p of prov.activos()) {
-        const filas = b.todos('SELECT sku FROM enlaces WHERE proveedor=?', p.id);
-        try { const o = await prov.llamar(p.id, 'ofertas', filas.map(f => f.sku)); b.trato(() => { for (const f of filas) { const c = o[f.sku]?.costo ?? 0, e = o[f.sku]?.existencia ?? 0; cambios += b.hacer('UPDATE enlaces SET costo=?,existencia=? WHERE proveedor=? AND sku=? AND (costo!=? OR existencia!=?)', c, e, p.id, f.sku, c, e).changes; }; }); bien++; } catch { /* queda anotado en la salud del proveedor */ }
+        const filas = b.todos('SELECT e.sku,e.costo,e.existencia,v.producto_id FROM enlaces e JOIN variantes v ON v.id=e.variante_id WHERE e.proveedor=?', p.id);
+        try {
+          for (let i = 0; i < filas.length; i += TANDA) {
+            const tanda = filas.slice(i, i + TANDA), o = await prov.llamar(p.id, 'ofertas', tanda.map(f => f.sku));
+            const nuevos = tanda.map(f => ({ ...f, c: o[f.sku]?.costo ?? 0, e: o[f.sku]?.existencia ?? 0 })).filter(f => f.c !== f.costo || f.e !== f.existencia);
+            if (nuevos.length) b.trato(() => { for (const f of nuevos) { b.hacer('UPDATE enlaces SET costo=?,existencia=? WHERE proveedor=? AND sku=?', f.c, f.e, p.id, f.sku); cambiados.add(f.producto_id); } });
+            if (filas.length > TANDA) await new Promise(ok => setTimeout(ok)); // entre tanda y tanda se atiende a los clientes
+          }
+          bien++;
+        } catch { /* queda anotado en la salud del proveedor */ }
       }
-      return { bien, cambios };
+      return { bien, cambios: cambiados.size, cambiados: [...cambiados] };
     },
+    leerProductos, ordenar,
+    // Nombres, textos y opciones de todos: para el buscador y los filtros
+    todo: () => memoria ||= leerProductos(),
+    version: () => version,
+    cambio() { version++; memoria = null; }, // llamar si se agregan productos o cambian sus textos
     variante: id => b.uno('SELECT v.id,v.nombre,v.nombre_en,v.peso,p.id producto_id,p.cat,p.nombre producto,p.nombre_en producto_en,p.eje,p.eje_en,p.foto,p.etiquetas,p.ganancia,p.pausado FROM variantes v JOIN productos p ON p.id=v.producto_id WHERE v.id=?', id),
     ofertas: id => b.todos('SELECT proveedor,sku,costo,existencia FROM enlaces WHERE variante_id=?', id),
-    productos: () => b.todos('SELECT p.*, COALESCE(d.creado,0) creado FROM productos p LEFT JOIN detalles d ON d.producto_id=p.id ORDER BY p.orden'),
-    producto: id => b.uno('SELECT p.*, d.medidas, d.medidas_en FROM productos p LEFT JOIN detalles d ON d.producto_id=p.id WHERE p.id=?', id),
-    todasLasVariantes: () => b.todos('SELECT * FROM variantes ORDER BY id'),
+    productos: () => b.todos(FICHA + ' ORDER BY p.orden'),
+    producto: id => b.uno('SELECT p.*, c.cat, c.sub, d.medidas, d.medidas_en FROM productos p JOIN clasificacion c ON c.producto_id=p.id LEFT JOIN detalles d ON d.producto_id=p.id WHERE p.id=?', id),
     variantes: pid => b.todos('SELECT * FROM variantes WHERE producto_id=? ORDER BY id', pid),
   };
 }

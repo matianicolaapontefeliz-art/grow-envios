@@ -1,8 +1,9 @@
-// Mis pedidos: pestañas, detalle con seguimiento por paquete, avisos, ayuda y página de prueba del transportista.
+// Mis pedidos: pestañas, detalle con seguimiento por paquete, reseñas, avisos y página de prueba del transportista.
 import { h, api, nota, icono, svg } from '/comun.js';
-import { E, t, i, par, a, ir, btn, irBoton, dinero, dia, momento, guardar, leer, foto, vacio, etiqueta, estado, pieLegal } from '/base.js';
-import { PASOS, LUGARES, MOTIVOS, PROBLEMAS, PREGUNTAS } from '/textos.js';
+import { E, t, par, a, ir, btn, irBoton, dinero, dia, momento, guardar, leer, foto, vacio, etiqueta, estado, migas, doble, formulario, pieLegal } from '/base.js';
+import { PASOS, LUGARES, PROBLEMAS } from '/textos.js';
 import { desglose, barraTotal } from '/compra.js';
+import { crearClave, formDevolucion } from '/cuenta.js';
 
 const EN_CAMINO = ['enviado', 'en_pais', 'aduana', 'reparto'];
 const MUERTOS = ['cancelado', 'reemplazado', 'reembolsado'];
@@ -16,13 +17,13 @@ const lugar = texto => { const [tipo, ciudad = ''] = String(texto || '').split('
 /* ───── Lista ───── */
 export async function pedidos() {
   const lista = await api('pedidos');
-  if (!lista.length) return [h('h1', t('pedidos')), vacio('pedidos', t('sinPedidos'), t('sinPedidosAyuda'), irBoton(t('seguir'), '/', 'principal'))];
+  if (!lista.length) return [migas([t('pedidos')]), h('h1', t('pedidos')), vacio('pedidos', t('sinPedidos'), t('sinPedidosAyuda'), irBoton(t('seguir'), '/', 'principal'))];
   const pedida = new URLSearchParams(location.search).get('tab');
   // Sin pestaña elegida se abre la primera que tenga algo en marcha
   const actual = PESTANAS.some(x => x[0] === pedida) ? pedida : ['camino', 'preparando', 'pagar', 'entregado', 'devoluciones'].find(k => lista.some(p => pestanaDe(p) === k)) || 'camino';
   const suyos = lista.filter(p => pestanaDe(p) === actual);
   const pestanas = h('div.pestanas.cinco', { role: 'tablist' }, PESTANAS.map(([k, v]) => { const n = lista.filter(p => pestanaDe(p) === k).length; return h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === actual), onclick: () => { history.replaceState(history.state, '', '/pedidos?tab=' + k); E.pintar(); } }, h('span', t(v)), n > 0 && h('b', String(n))); }));
-  return [h('h1', t('pedidos')), pestanas, suyos.length ? suyos.map(tarjetaPedido) : vacio('pedidos', t('sinEnPestana'), '')];
+  return [migas([t('pedidos')]), h('h1', t('pedidos')), pestanas, suyos.length ? suyos.map(tarjetaPedido) : vacio('pedidos', t('sinEnPestana'), ''), pieLegal()];
 }
 function tarjetaPedido(p) {
   const q = vivos(p).filter(x => x.estado !== 'entregado'), atrasado = q.some(x => x.atraso);
@@ -116,8 +117,10 @@ export async function detalle(n) {
     btn(t('enviarReporte'), async () => { await api(`pedidos/${n}/problema`, { tipo: tipo.value, detalle: texto.value }); texto.value = ''; texto.blur(); nota(t('reporteOk')); E.pintar(); }, 'principal')));
   const reportar = () => { caja.open = true; caja.scrollIntoView({ block: 'center', behavior: 'smooth' }); tipo.focus({ preventScroll: true }); };
 
-  const motivo = h('select', Object.entries(MOTIVOS).map(([k, v]) => h('option', { value: k }, v[i()]))), textoDev = h('textarea', { maxlength: '500' });
-  return [
+  const u = new URLSearchParams(location.search), codigo = p.codigo && h('div.tarjeta.suave.codigo', h('span', t('codigoT')), h('code', p.codigo), h('p.gris', t('codigoA', { n: `#${p.numero}` })));
+  return [migas([t('pedidos'), '/pedidos'], [`#${p.numero}`]),
+    u.has('listo') && h('div.exito', { role: 'status' }, icono('bien', 32), h('strong', t('graciasT'))),
+    u.get('pago') === 'no' && porPagar && h('div.alerta', { role: 'alert' }, icono('alerta'), h('span', t('noSeCobro'))),
     h('div.estado-grande', h('p.gris', `${t('pedido')} #${p.numero} · ${dia(p.creado)}`), h('h1', estado(p.estado)),
       grande && h('div.fecha-grande' + (atrasado ? '.tarde' : ''), h('span', grande[0]), h('strong', grande[1]))),
     h('div.dos',
@@ -128,30 +131,31 @@ export async function detalle(n) {
         p.reembolsado > 0 && h('p.mal-texto', `${t('devuelto')}: ${dinero(p.reembolsado, p.moneda)}`),
         p.devolucion && h('div.tarjeta.suave', h('strong', `${t('devolucion')}: ${estado(p.devolucion.estado)}`)),
         p.reclamos.length > 0 && h('div.tarjeta', h('h3', t('tusReportes')), p.reclamos.map(r => h('div.reporte', h('strong', par(PROBLEMAS[r.tipo] || PROBLEMAS.otro)), h('span.gris', momento(r.creado)), r.detalle && h('p', r.detalle), r.respuesta ? h('div.respuesta', h('strong', t('respuesta')), h('p', r.respuesta)) : h('p.gris', t('sinRespuesta'))))),
-        p.puedeDevolver && h('details.tarjeta', h('summary', h('span', t('pedirDev')), icono('abajo')), h('div.columna', p.devolverHasta && h('p.gris', t('devolverHasta', { d: dia(p.devolverHasta) })), h('label.campo', t('motivo'), motivo), h('label.campo', t('detalle'), textoDev), btn(t('pedirDev'), async () => { await api(`pedidos/${n}/devolver`, { motivo: motivo.value, detalle: textoDev.value }); textoDev.value = ''; textoDev.blur(); nota(t('devPedidaOk')); E.pintar(); }, 'principal'))),
+        p.porResenar.length > 0 && resenas(p),
+        p.puedeDevolver && h('details.tarjeta', h('summary', h('span', t('pedirDev')), icono('abajo')), formDevolucion(p)),
+        codigo, E.yo.invitado && crearClave(),
         caja,
         p.puedeCancelar && doble(t('cancelar'), async () => { const r = await api(`pedidos/${n}/cancelar`, {}); nota(t(r.cancelado ? 'cancelado' : 'parcial')); E.pintar(); })))];
 }
-const doble = (texto, accion) => { let listo = false; return btn(texto, async b => { if (!listo) { listo = true; b.textContent = t('seguro'); b.classList.add('fallo'); return; } await accion(); }, 'plano'); };
+
+// Reseñar lo que ya llegó
+function resenas(p) {
+  return h('details.tarjeta', { id: 'resenar' }, h('summary', h('span', t('resenar')), icono('abajo')), p.porResenar.map(id => {
+    const l = p.lineas.find(x => x.p === id), enviar = h('button.btn', { type: 'submit' }, t('publicar'));
+    return formulario({}, enviar, async d => { const r = await api(`pedidos/${p.numero}/resena`, { producto: id, nota: Number(d.nota), texto: d.texto }); document.activeElement?.blur(); nota(t(r.visible ? 'resenaOk' : 'resenaDemo')); await E.pintar(); },
+      h('div.articulo', h('span.foto.miniatura', h('img', { src: l.foto + '-c.webp', alt: '' })), h('strong', l.nombre)),
+      h('label.campo', t('tuNota'), h('select', { name: 'nota' }, [5, 4, 3, 2, 1].map(n => h('option', { value: String(n) }, '★'.repeat(n) + ` ${t('notaDe', { n })}`)))), h('label.campo', t('tuResena'), h('textarea', { name: 'texto', maxlength: '600' })), enviar);
+  }));
+}
 
 /* ───── Avisos ───── */
 export async function avisos() {
   E.avisos = await api('avisos');
   const visto = leer('avisos-vistos', 0);
   if (E.avisos.length) guardar('avisos-vistos', E.avisos[0].cuando);
-  return [h('h1', t('avisos')), h('p.gris', t('avisosNota')),
+  return [migas([t('cuenta'), '/cuenta'], [t('avisos')]), h('h1', t('avisos')), h('p.gris', t('avisosNota')),
     E.avisos.length ? E.avisos.map(x => a('a.tarjeta.aviso' + (x.cuando > visto ? '.nuevo' : ''), '/pedidos/' + x.pedido, h('div.fila.arriba', h('strong', x.asunto), h('span.gris', momento(x.cuando))), x.cuerpo.split('\n').filter(Boolean).slice(0, 3).map(l => h('p', l)), h('span.ver-todo', t('verPedido'), icono('derecha', 20))))
       : vacio('campana', t('sinAvisos'), t('sinAvisosT'), irBoton(t('seguir'), '/', 'principal'))];
-}
-
-/* ───── Ayuda ───── */
-export function ayuda() {
-  const n = new URLSearchParams(location.search).get('pedido');
-  return [h('h1', /^\d+$/.test(n || '') ? t('ayudaPedido', { n }) : t('ayuda')),
-    /^\d+$/.test(n || '') && irBoton(t('verPedido'), '/pedidos/' + n),
-    h('div.columna', PREGUNTAS.map(([q, r]) => h('details.tarjeta', h('summary', h('span', par(q)), icono('abajo')), h('p', par(r))))),
-    !n && irBoton(t('pedidos'), '/pedidos', 'principal'),
-    pieLegal()];
 }
 
 /* ───── Página de prueba del transportista ───── */

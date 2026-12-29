@@ -1,7 +1,51 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Las mejoras de abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+Lo publicado es la rama `mejoras`; la rama `estructura` está **solo en esta computadora**. Las mejoras de más abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+
+## Estructura nueva (rama `estructura`, sin publicar y sin subir a GitHub)
+- [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de estructura` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-estructura`.
+- [x] Análisis con los 15 problemas principales en `ANALISIS.md`. Los 15 están atendidos.
+- [x] Organización: 10 categorías con subcategorías, ruta para volver, buscador y el mismo menú en todas las pantallas. Toda pantalla importante queda a 2 toques o menos.
+- [x] Búsqueda con sugerencias, sinónimos, plurales y errores de escritura. Filtros según la categoría. Sin resultados, ofrece parecidos.
+- [x] Producto en el orden pedido, comparar hasta 3, preguntas, y reseñas solo de compras recibidas («Nuevo» mientras no haya; las de prueba nunca se publican).
+- [x] Carrito: guardar para después, cantidades, envío, aduana e impuestos a la vista. Comprar sin cuenta en 3 pasos. No repite pedidos aunque se corte la señal.
+- [x] Cuenta: pedidos, comprar otra vez, direcciones cifradas, devoluciones, avisos y ayuda. Páginas de contacto y de envíos y costos.
+- [x] Panel: Hoy (lo que necesita atención), Ventas, Pedidos, Productos, Ofertas, Clientes, Proveedores y Ajustes. Búsqueda rápida y cambios en grupo.
+- [x] Código separado en catálogo, carrito, pagos, pedidos, proveedores, usuarios y panel. Índices en la base.
+
+### Antes y después
+| Medida | Antes | Ahora |
+|---|---|---|
+| Buscar unos tenis (toques / campos) | 7 / 3 | 3 / 1 |
+| Comparar 3 parecidos | 11 / 1 | 6 / 1 |
+| Comprar por primera vez | 10 / 10 | 9 / 8 |
+| Seguir el pedido | 2 / 0 | 2 / 0 |
+| Devolver | 4 / 1 | 4 / 1 |
+| **Total de las 5 tareas** | **34 toques, 15 campos, 4 tropiezos** | **24 toques, 11 campos, 0 tropiezos** |
+| Tiempo de la prueba automática | 17.1 s | 12.0 s |
+| Lo mismo con internet lento | 50.8 s | 39.1 s |
+| Primera pantalla, celular simulado (inicio / producto) | 2.30 / 2.19 s | 1.57 / 1.97 s |
+| Datos de la portada con 10,000 productos | 2,569 KB | 9 KB |
+| Encender con 10,000 productos (primera vez / después) | 22.9 s / sin medir | 8.4 s / 1.5 s |
+| Sincronizar existencias de 10,000 productos | no terminó en 6 min | 4.0 s |
+| Abrir el panel con 3,000 pedidos | 957 a 1,198 ms, 431 KB | 62 a 64 ms, 1 KB |
+
+Los segundos son de pruebas automáticas en esta computadora: sirven para comparar, no son lo que tarda una persona. Cada velocidad se midió una o dos veces.
+
+### Pruebas (29/12)
+- Tienda completa en 360, 390, 768 y 1440 px: 328 de 328 (`pruebas/recorrido.js`).
+- Teclado, internet lento, señal cortada al confirmar, doble toque y cambios en grupo: 20 de 20 (`pruebas/dificil.js`).
+- Servidor: 17 de 17 (`npm run pruebas`). 30 pedidos simulados: 24 de 24. Celular simulado: todo bien.
+- Versión de nube encendida solo en la computadora: todo bien.
+- Una copia de los datos reales abre bien, sin cambiar nada de lo que había, y la versión anterior la puede volver a abrir.
+
+### Falta o no se pudo probar
+- [ ] Celulares reales, iPhone y lector de pantalla.
+- [ ] Cobro, proveedores, transportista y correos reales: siguen simulados. Sin correo no se recupera una contraseña.
+- [ ] Poner el correo o WhatsApp de contacto en Panel > Ajustes.
+- [ ] Con 10,000 productos solo se midió la versión de la computadora, no la de Cloudflare.
+- [ ] Al publicar habrá que repetir las pruebas en la tienda publicada.
 
 ## Mejoras para calidad profesional (rama `mejoras`)
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de mejoras` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-mejoras`.
@@ -38,6 +82,10 @@ Las mejoras de abajo están **publicadas** (29/12, commit 4fd0b8b de la rama `me
 - [x] 60 fotos nuevas con licencia libre (CC BY 4.0, con crédito).
 - [x] Primera pantalla por debajo de 2.5 s en celular simulado (el servidor ahora comprime lo público).
 - [x] Publicada en modo demo: https://grow-envios.whatsapp-servidor.workers.dev (Cloudflare gratis, rama `nube`).
+
+## App para la laptop (rama `app-laptop`, sin guardar en GitHub)
+- [x] Acceso **GROW Envios** en la carpeta: ventana propia con Edge, sin ventana negra, se apaga al cerrar.
+- [x] Probado: doble clic, segundo doble clic, cerrar, aviso si hay una versión vieja abierta y un duplicado de los datos reales.
 
 ## Pendiente
 - [ ] Acelerar más el inicio: en la tienda publicada, en celular simulado, dio 2.08, 2.72 y 3.03 s (la meta es menos de 2.5 s).

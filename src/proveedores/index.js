@@ -21,8 +21,8 @@ export function crearProveedores(b, cfg) {
   for (const id of m.keys()) b.hacer('INSERT OR IGNORE INTO proveedores(id) VALUES(?)', id);
   const estado = id => b.uno('SELECT * FROM proveedores WHERE id=?', id);
   return {
+    estados: () => new Map(b.todos('SELECT * FROM proveedores').map(x => [x.id, x])), // la salud de todos, en una consulta
     dar: id => m.get(id), todos: () => [...m.values()], activos: () => [...m.values()].filter(p => estado(p.id).activo), estado,
-    letra: id => String.fromCharCode(65 + [...m.keys()].indexOf(id)),
     async llamar(id, funcion, ...a) { // toda llamada pasa por aquí: tiempo máximo y salud del proveedor
       let reloj;
       try {

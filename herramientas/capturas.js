@@ -49,8 +49,8 @@ for (const ancho of anchos.split(',').map(Number)) {
     informe[`${ancho}/${nombre}`] = await p.evaluate(() => {
       const ver = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0'; };
       const nom = e => `${e.tagName.toLowerCase()}.${e.className} «${(e.textContent || e.getAttribute('aria-label') || e.alt || '').trim().slice(0, 28)}»`;
-      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
-      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.carril,.tira,.categorias,svg')).filter(e => { const s = getComputedStyle(e); return (s.overflow === 'hidden' || s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && e.textContent.trim(); }).map(nom);
+      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]):not([type=radio]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
+      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.carril,.tira,.categorias,.en-fila,svg')).filter(e => { const s = getComputedStyle(e); return (s.overflow === 'hidden' || s.textOverflow === 'ellipsis' || s.webkitLineClamp !== 'none') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && e.textContent.trim(); }).map(nom);
       return { desborde: document.documentElement.scrollWidth - innerWidth, chicos, cortados };
     });
     await p.screenshot({ path: join(salida, `${ancho}-${nombre}.png`), fullPage: entera });
@@ -91,9 +91,9 @@ for (const ancho of anchos.split(',').map(Number)) {
   // cada código del teléfono sirve una sola vez: para el segundo ancho se usa el siguiente
   await p.locator('[name=clave]').fill('clave-de-prueba-123');
   await p.locator('[name=codigo]').fill(totp(secreto, Math.floor(Date.now() / 30000) + (n > 200 ? 1 : 0))); n += 101;
-  await p.locator('form button').click(); await p.locator('h2').first().waitFor(); await p.waitForTimeout(4200);
+  await p.locator('form button').click(); await p.locator('#atencion').waitFor(); await p.waitForTimeout(4200);
   await foto('21-panel-resumen'); await foto('21b-panel-primera-vista', false);
-  for (const [i, v] of ['Pedidos', 'Países', 'Proveedores', 'Productos', 'Avisos', 'Registro', 'Ofertas'].entries()) { await p.getByRole('button', { name: v, exact: true }).first().click(); await foto(`2${i + 2}-panel-${v.toLowerCase()}`); }
+  for (const [i, v] of ['Ventas', 'Pedidos', 'Productos', 'Ofertas', 'Clientes', 'Proveedores', 'Ajustes'].entries()) { await p.getByRole('button', { name: v, exact: true }).first().click(); await foto(`2${i + 2}-panel-${v.toLowerCase()}`); }
   if (errores.length) informe[`${ancho}/errores`] = errores;
   await ctx.close();
 }

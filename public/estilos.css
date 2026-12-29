@@ -277,7 +277,7 @@ body.sin-menu #nota{bottom:var(--e2)}
   .clave-numero:first-child{grid-column:auto}
 }
 @media(min-width:900px){
-  :root{--alto-pie:0px;--alto-barra:72px}
+  :root{--alto-pie:0px;--alto-barra:120px}
   body.con-accion{padding-bottom:0}
   .pie{display:none}
   .barra{padding-inline:max(var(--e3),calc((100% - 1104px)/2))}

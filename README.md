@@ -4,6 +4,9 @@ Compra fácil. Te llega a casa.
 
 **Versión de prueba: no cobra, no compra a proveedores y no manda correos.**
 
+## Abrir como programa (esta laptop)
+Doble clic en **GROW Envios** (el icono verde de esta carpeta). Se abre en su propia ventana y al cerrarla se apaga. Funciona sin internet y usa los mismos datos de siempre. El acceso solo sirve en esta computadora; lo que hace está en `herramientas/abrir-app.js`. Puedes copiar el acceso al escritorio.
+
 ## Abrir
 1. Doble clic en **Abrir GROW Envios.bat**.
 2. La primera vez la ventana negra muestra tu **clave del panel** y la clave para Google Authenticator. Guárdalas: no se repiten.
@@ -27,7 +30,7 @@ Doble clic en **Publicar GROW Envios.bat**: abre la tienda a internet con un enl
 
 ## Probar fallos desde el panel
 - **Proveedores**: ponlo "Caído" o "Cortar a mitad" y haz un pedido.
-- **Resumen**: "Avanzar los envíos un paso" mueve los paquetes hasta entregados.
+- **Hoy**: "Avanzar los envíos un paso" mueve los paquetes hasta entregados.
 
 ## Instalar en un celular Android sin publicar
 No lo he probado en un teléfono real. Con cable USB y la depuración USB activada: en Chrome de la computadora abre `chrome://inspect/#devices`, entra en "Port forwarding", agrega `4330` → `localhost:4330`, y en el celular abre `http://localhost:4330` > menú > Instalar app.
@@ -38,6 +41,9 @@ No lo he probado en un teléfono real. Con cable USB y la depuración USB activa
 - `npm run respaldo` — copia cifrada ahora
 - `node src/respaldos.js recuperar <copia> <archivo-nuevo>`
 - `node pruebas/recorrido.js <carpeta de playwright-core>` — buscar, filtrar, comprar, seguir y devolver en 360, 390, 768 y 1440 px
+- `node pruebas/dificil.js <carpeta de playwright-core>` — teclado, internet lento, señal cortada, doble toque y cambios en grupo
+- `node pruebas/tareas.js <carpeta de playwright-core> <carpeta de la versión> <antes|ahora>` — cuenta toques, campos y tiempo de las 5 tareas de un cliente
+- `node herramientas/diezmil.js` y `node herramientas/milpedidos.js` — velocidad con 10,000 productos y 3,000 pedidos simulados
 - `node pruebas/navegador.js <carpeta de playwright-core>` — recorrido en celular simulado, con capturas en `capturas/navegador`
 - `python herramientas/logos.py` — vuelve a sacar los logos e iconos desde `herramientas/logo-original.png`
 - `python herramientas/fotos.py` — vuelve a preparar las 600 fotos según `datos/fotos.json` (origen de cada una en RECURSOS.md)
@@ -57,3 +63,8 @@ Las fotos son de muestra: colección Amazon Berkeley Objects, licencia CC BY 4.0
 
 ## Cambiar de logo
 Reemplaza `herramientas/logo-original.png`, corre `python herramientas/logos.py`, revisa el resultado y reinicia. El programa está ajustado a la forma del logo actual: con otro dibujo puede necesitar cambios.
+
+## Cómo está ordenado el código
+- `src/catalogo` productos, categorías, buscador, filtros, ofertas y reseñas · `src/carrito` precios y entrega · `src/pagos` · `src/pedidos` · `src/proveedores` · `src/usuarios` cuentas, invitados y direcciones · `src/panel` · `src/web` servidor y páginas · `src/nube` Cloudflare
+- `public/` pantallas de la tienda; `public/panel-js/` una pieza por sección del panel.
+- Para cambiar categorías: `src/catalogo/categorias.js`. Para agregar sinónimos: `SINONIMOS` en `src/catalogo/buscador.js`.

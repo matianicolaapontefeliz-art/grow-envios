@@ -43,4 +43,40 @@ export const ESQUEMA = `
   CREATE TABLE IF NOT EXISTS reclamos(id INTEGER PRIMARY KEY, pedido INT NOT NULL REFERENCES pedidos(numero), tipo TEXT NOT NULL, detalle TEXT NOT NULL, creado INT NOT NULL, respuesta TEXT, respondido INT);
   CREATE TABLE IF NOT EXISTS sim_rutas(proveedor TEXT, ref TEXT, pais TEXT NOT NULL, PRIMARY KEY(proveedor,ref));
   CREATE TABLE IF NOT EXISTS sim_eventos(proveedor TEXT, ref TEXT, paso TEXT NOT NULL, cuando INT NOT NULL, lugar TEXT NOT NULL, UNIQUE(proveedor,ref,paso));
-  CREATE TABLE IF NOT EXISTS marcas(clave TEXT PRIMARY KEY, cuando INT NOT NULL);`;
+  CREATE TABLE IF NOT EXISTS marcas(clave TEXT PRIMARY KEY, cuando INT NOT NULL);
+  -- Dónde va cada producto en la tienda. productos.cat queda como "tipo" para el cálculo de aduana.
+  CREATE TABLE IF NOT EXISTS clasificacion(producto_id TEXT PRIMARY KEY REFERENCES productos(id), cat TEXT NOT NULL, sub TEXT NOT NULL);
+  -- Usuarios: compras sin cuenta, código para volver a encontrar el pedido y libreta de direcciones
+  CREATE TABLE IF NOT EXISTS invitados(cliente_id INT PRIMARY KEY REFERENCES clientes(id) ON DELETE CASCADE, creado INT NOT NULL);
+  CREATE TABLE IF NOT EXISTS accesos(pedido INT PRIMARY KEY REFERENCES pedidos(numero), codigo TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS direcciones(id INTEGER PRIMARY KEY, cliente_id INT NOT NULL REFERENCES clientes(id) ON DELETE CASCADE, pais TEXT NOT NULL, datos TEXT NOT NULL, usada INT NOT NULL);
+  -- Opiniones. de_prueba=1: salió de una compra simulada y no se muestra en la tienda
+  CREATE TABLE IF NOT EXISTS resenas(id INTEGER PRIMARY KEY, producto_id TEXT NOT NULL REFERENCES productos(id), pedido INT NOT NULL REFERENCES pedidos(numero), cliente_id INT REFERENCES clientes(id) ON DELETE SET NULL, nombre TEXT NOT NULL, nota INT NOT NULL CHECK(nota BETWEEN 1 AND 5), texto TEXT NOT NULL, de_prueba INT NOT NULL, oculta INT NOT NULL DEFAULT 0, creado INT NOT NULL, UNIQUE(pedido,producto_id));
+  CREATE TABLE IF NOT EXISTS preguntas(id INTEGER PRIMARY KEY, producto_id TEXT NOT NULL REFERENCES productos(id), cliente_id INT REFERENCES clientes(id) ON DELETE SET NULL, texto TEXT NOT NULL, creado INT NOT NULL, respuesta TEXT, respondido INT);
+  CREATE TABLE IF NOT EXISTS mensajes(id INTEGER PRIMARY KEY, cliente_id INT REFERENCES clientes(id) ON DELETE SET NULL, correo TEXT NOT NULL, texto TEXT NOT NULL, creado INT NOT NULL, atendido INT);
+  CREATE TABLE IF NOT EXISTS ajustes_tienda(clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
+  -- Índices: sin ellos, cada consulta revisa la tabla completa
+  CREATE INDEX IF NOT EXISTS i_clasif ON clasificacion(cat,sub);
+  CREATE INDEX IF NOT EXISTS i_enlaces_sku ON enlaces(proveedor,sku);
+  CREATE INDEX IF NOT EXISTS i_precios_pais ON precios(pais,desde);
+  CREATE INDEX IF NOT EXISTS i_ped_estado ON pedidos(estado,creado);
+  CREATE INDEX IF NOT EXISTS i_ped_creado ON pedidos(creado);
+  CREATE INDEX IF NOT EXISTS i_ped_dir ON pedidos(dir_idx);
+  CREATE INDEX IF NOT EXISTS i_paq_estado ON paquetes(estado);
+  CREATE INDEX IF NOT EXISTS i_intentos ON intentos(paquete);
+  CREATE INDEX IF NOT EXISTS i_reembolsos ON reembolsos(pedido);
+  CREATE INDEX IF NOT EXISTS i_tareas ON tareas(proximo);
+  CREATE INDEX IF NOT EXISTS i_problemas ON problemas(resuelto,creado);
+  CREATE INDEX IF NOT EXISTS i_avisos ON avisos(pedido,cuando);
+  CREATE INDEX IF NOT EXISTS i_avisos_cuando ON avisos(cuando);
+  CREATE INDEX IF NOT EXISTS i_reclamos ON reclamos(pedido);
+  CREATE INDEX IF NOT EXISTS i_ofertas ON ofertas(anulada,inicio);
+  CREATE INDEX IF NOT EXISTS i_usos ON oferta_usos(oferta);
+  CREATE INDEX IF NOT EXISTS i_sesiones ON sesiones(vence);
+  CREATE INDEX IF NOT EXISTS i_sesiones_cli ON sesiones(cliente_id);
+  CREATE INDEX IF NOT EXISTS i_direcciones ON direcciones(cliente_id);
+  CREATE INDEX IF NOT EXISTS i_resenas ON resenas(producto_id);
+  CREATE INDEX IF NOT EXISTS i_resenas_cli ON resenas(cliente_id);
+  CREATE INDEX IF NOT EXISTS i_preguntas ON preguntas(producto_id);
+  CREATE INDEX IF NOT EXISTS i_preguntas_cli ON preguntas(cliente_id);
+  CREATE INDEX IF NOT EXISTS i_mensajes_cli ON mensajes(cliente_id);`;

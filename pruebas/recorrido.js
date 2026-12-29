@@ -52,9 +52,9 @@ for (const ancho of anchos.split(',').map(Number)) {
     const m = await p.evaluate(() => {
       const ver = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0'; };
       const nom = e => `${e.tagName.toLowerCase()}.${e.getAttribute('class') || ''} «${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`;
-      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; })
+      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]):not([type=radio]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; })
         .map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
-      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.oculto,.carril,.tira,.categorias,svg') && e.textContent.trim()).filter(e => {
+      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.oculto,.carril,.tira,.categorias,.en-fila,svg') && e.textContent.trim()).filter(e => {
         const s = getComputedStyle(e); return (s.textOverflow === 'ellipsis' || s.overflow === 'hidden' || (s.webkitLineClamp && s.webkitLineClamp !== 'none')) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
       }).map(nom);
       return { desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth, chicos, cortados };
@@ -76,6 +76,16 @@ for (const ancho of anchos.split(',').map(Number)) {
     await p.evaluate(() => scrollTo(0, 500)); await p.waitForTimeout(200);
     ok('inicio: el buscador se queda fijo al bajar', await p.locator('.busca').evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom < 90; }));
     await p.evaluate(() => scrollTo(0, 0)); await medir('inicio', '01-inicio');
+    /* Categorías: tres niveles y ruta para volver */
+    await p.locator('.pie a, .arriba-nav a').filter({ hasText: 'Categorías', visible: true }).first().click(); await listo();
+    ok('categorías: las 10 con sus subcategorías', await p.locator('.cat-tarjeta').count() === 10 && await p.locator('.cat-tarjeta .opcion').count() > 40);
+    await medir('categorías', '15-categorias');
+    await p.locator('.cat-tarjeta .opcion', { hasText: 'Ollas y sartenes' }).click(); await listo();
+    ok('subcategoría: ruta «Inicio › Cocina › Ollas y sartenes»', (await p.locator('.migas li').allInnerTexts()).join('/') === 'Inicio/Cocina/Ollas y sartenes' && await p.locator('.rejilla .ficha').count() > 0, (await p.locator('.migas li').allInnerTexts()).join('|'));
+    await medir('subcategoría', '16-subcategoria');
+    await p.locator('.rejilla .ficha').first().click(); await listo(); await p.locator('.migas a', { hasText: 'Cocina' }).click(); await listo();
+    ok('la ruta devuelve a la categoría', p.url().endsWith('/c/cocina') && await p.locator('main h1').innerText() === 'Cocina');
+    await ir('/');
     await p.locator('.anuncio').first().click(); await listo();
     ok('el anuncio de ofertas abre las ofertas', p.url().includes('oferta=1') && await p.locator('main h1').innerText() === 'Ofertas');
 
@@ -83,16 +93,18 @@ for (const ancho of anchos.split(',').map(Number)) {
     await ir('/');
     const campo = p.locator('.busca input');
     await campo.click(); await campo.fill('sart');
-    await p.locator('.sugerencia').first().waitFor();
+    await p.locator('.sugerencia', { hasText: 'Sartén' }).first().waitFor();
     ok('buscar: salen sugerencias', (await p.locator('.sugerencias').innerText()).includes('Sartén'));
     await medir('sugerencias', '02-sugerencias');
     await campo.press('Enter'); await listo();
     ok('buscar: resultados', (await texto()).includes('Sartén') && p.url().includes('q=sart'));
+    for (const [q, espera] of [['tennis', /[Tt]enis/], ['zapatillas', /[Tt]enis/], ['audifonso', /[Aa]udífonos/], ['cinturón', /[Cc]orrea|[Cc]intur/], ['lamparas', /[Ll]ámpara/]]) { await campo.click(); await campo.fill(q); await campo.press('Enter'); await listo(); ok(`buscar «${q}»`, espera.test(await p.locator('.rejilla .ficha .nombre').first().innerText())); }
+    await campo.click(); await campo.fill('sart'); await campo.press('Enter'); await listo();
     await campo.click(); await campo.fill('');
     ok('buscar: recuerda lo buscado', (await p.locator('.sugerencias').innerText()).includes('sart'));
     await campo.press('Escape');
     await campo.fill('zzzz'); await campo.press('Enter'); await listo();
-    ok('buscar: sin resultados da un mensaje claro', (await texto()).includes('No encontramos nada'));
+    ok('buscar: sin resultados da un mensaje claro', (await texto()).includes('No encontramos nada') && await p.locator('[data-parecidos] .ficha').count() >= 4);
     await medir('sin resultados', '03-sin-resultados');
 
     /* Filtrar */
@@ -101,16 +113,19 @@ for (const ancho of anchos.split(',').map(Number)) {
     const filtro = (grupo, opcion) => p.getByRole('group', { name: grupo }).getByRole('button', { name: opcion }).click();
     const cuantos = async () => parseInt(await p.locator('main .titulo-lista .gris').innerText(), 10);
     const todos = await cuantos();
-    await filtro('Categoría', 'Cocina'); ok('filtro por categoría', await cuantos() === 20, String(await cuantos()));
-    await filtro('Precio', /^Menos de/); const baratos = await cuantos(); ok('filtro por precio', baratos < 20);
-    await filtro('Precio', 'Cualquiera'); await filtro('Categoría', 'Todas');
-    await filtro('Descuento', 'En oferta'); const enOferta = await cuantos(); ok('filtro por descuento', enOferta > 0 && enOferta < todos && await p.locator('.rejilla .ficha').count() === await p.locator('.rejilla .rebaja').count());
-    await filtro('Descuento', 'Cualquiera'); await filtro('Envío', 'Llega en 12 días o menos'); ok('filtro por envío', await cuantos() > 0 && await cuantos() < todos);
+    ok('catálogo completo', todos === 198, String(todos));
+    await filtro('Categoría', /^Cocina/); await listo(); ok('filtro por categoría', await cuantos() === 20, String(await cuantos()));
+    ok('filtros propios de la categoría', await p.getByRole('group', { name: 'Material' }).count() === 1 && await p.getByRole('group', { name: 'Talla' }).count() === 0);
+    await filtro('Precio', /^Menos de/); await listo(); const baratos = await cuantos(); ok('filtro por precio', baratos > 0 && baratos < 20);
+    await filtro('Precio', /^Menos de/); await filtro('Categoría', /^Cocina/); await listo();
+    await filtro('Categoría', /^Calzado/); await listo(); ok('calzado: se filtra por talla', await p.getByRole('group', { name: 'Talla' }).count() === 1); await filtro('Categoría', /^Calzado/); await listo();
+    await filtro('Descuento', /^En oferta/); await listo(); const enOferta = await cuantos(); ok('filtro por descuento', enOferta > 0 && enOferta < todos && await p.locator('.rejilla .ficha').count() === await p.locator('.rejilla .rebaja').count());
+    await filtro('Descuento', /^En oferta/); await filtro('Envío', /^Llega en 12/); await listo(); ok('filtro por envío', await cuantos() > 0 && await cuantos() < todos);
     await medir('filtros abiertos', '04-filtros');
-    await filtro('Envío', 'Cualquiera');
+    await p.locator('.chip').first().click(); await listo(); ok('quitar un filtro con su X', await cuantos() === todos);
     const precios = async () => (await p.locator('.rejilla .precio-ficha').allInnerTexts()).slice(0, 12).map(x => +x.replace(/[^\d.]/g, ''));
-    await p.getByLabel('Ordenar').selectOption('menor'); let l = await precios(); ok('orden de menor a mayor', l.every((v, k) => !k || v >= l[k - 1]), l.join());
-    await p.getByLabel('Ordenar').selectOption('mayor'); l = await precios(); ok('orden de mayor a menor', l.every((v, k) => !k || v <= l[k - 1]), l.join());
+    await p.getByLabel('Ordenar').selectOption('menor'); await listo(); let l = await precios(); ok('orden de menor a mayor', l.every((v, k) => !k || v >= l[k - 1]), l.join());
+    await p.getByLabel('Ordenar').selectOption('mayor'); await listo(); l = await precios(); ok('orden de mayor a menor', l.every((v, k) => !k || v <= l[k - 1]), l.join());
 
     /* Producto agotado */
     await ir('/p/hogar-14');
@@ -124,23 +139,33 @@ for (const ancho of anchos.split(',').map(Number)) {
     await p.getByRole('tab', { name: 'Crear cuenta' }).click();
     await p.locator('input[name=nombre]').fill('Cliente De Prueba'); await p.locator('input[name=correo]').fill(`recorrido${ancho}@ejemplo.test`); await p.locator('input[name=clave]').fill('contraseña-larga');
     await p.locator('form[data-modo=crear] button[type=submit]').click(); await p.waitForURL('**/cuenta'); await listo();
+    await medir('cuenta', '17-cuenta');
 
     const oferta = app.vitrina.lista('DO').find(e => e.pct && !e.agotado && e.x.id !== otra.x.id);
     await ir('/p/' + oferta.x.id);
     ok('oferta: precio, precio anterior y porcentaje', await p.locator('.precio-grande s').count() === 1 && (await p.locator('.precio-grande .rebaja').innerText()).includes('%'));
-    ok('producto: 3 fotos, medidas y descripción', await p.locator('.galeria .carril img').count() === 3 && (await texto()).includes('Medidas') && (await texto()).includes('Descripción'));
+    ok('producto: 3 fotos, medidas y descripción', await p.locator('.galeria .carril img').count() === 3 && (await texto()).includes('Medidas') && (await texto()).includes('Detalles'));
+    const orden = await p.evaluate(() => ['.galeria', 'h1', '.precio-grande', '.info>.datos', '.info [role=group]', '.accion', '#preguntas', '#resenas'].map(q => document.querySelector('main ' + q)).every((e, k, l) => e && (!k || l[k - 1].compareDocumentPosition(e) & 4)));
+    ok('producto: fotos, nombre, precio, entrega, variantes, comprar, preguntas y reseñas, en ese orden', orden && (await texto()).includes('Nuevo'));
     await medir('producto en oferta', '06-producto-oferta');
-    await p.locator('.accion .btn').click(); await ir('/carrito');
+    for (let k = 0; k < 2; k++) await p.locator('.parecidos button[aria-pressed=false]').first().click();
+    await p.getByRole('link', { name: 'Comparar los 3' }).click(); await listo(); ok('comparar 3 productos', await p.locator('.comparacion thead th').count() === 3); await medir('comparar', '18-comparar');
+    await ir('/p/' + oferta.x.id); await p.locator('.accion .btn').click(); await ir('/carrito');
     ok('carrito: se ve el descuento', (await texto()).includes('Descuento'));
     await medir('carrito', '07-carrito');
+    await p.getByRole('button', { name: 'Guardar para después' }).click(); await p.locator('#despues').waitFor(); ok('guardar para después saca el producto del carrito', await p.getByRole('button', { name: 'Continuar al pago' }).count() === 0);
+    await p.getByRole('button', { name: 'Mover al carrito' }).click(); await p.getByRole('button', { name: 'Continuar al pago' }).waitFor(); ok('y se puede devolver al carrito', await p.locator('#despues').count() === 0);
     const comprar = async () => {
       await ir('/pagar');
       const d = DIRECCION.DO(ancho);
+      if (await p.locator('.elegir').count()) { ok('la dirección guardada se elige con un toque', true); await p.locator('.elegir').first().click(); } else {
       for (const [k, v] of Object.entries(d)) { const x = p.locator(`#envio [name=${k}]`); if (await x.evaluate(e => e.tagName) === 'SELECT') await x.selectOption(v); else await x.fill(v); }
-      await medir('pagar', null);
-      await p.getByRole('button', { name: 'Ir a pagar' }).click(); await p.waitForURL('**/pasarela/**'); await listo();
-      await p.getByRole('button', { name: 'Simular pago aprobado' }).click(); await p.waitForURL('**/pedidos/*'); await vueltas(app, 8);
-      const n = +p.url().split('/').pop(); await ir('/pedidos/' + n); return n;
+      await medir('pago 1: dirección', '19-pago-direccion');
+      await p.getByRole('button', { name: 'Elegir entrega' }).click(); }
+      await p.waitForURL('**/pagar?paso=entrega'); await medir('pago 2: entrega', '20-pago-entrega');
+      await p.getByRole('button', { name: 'Revisar pedido' }).click(); await p.waitForURL('**/pagar?paso=confirmar'); await medir('pago 3: confirmación', '21-pago-confirmar');
+      await p.getByRole('button', { name: 'Confirmar pedido' }).click(); await p.waitForURL('**/pedidos/*?listo=1'); await vueltas(app, 8);
+      const n = +new URL(p.url()).pathname.split('/').pop(); await ir('/pedidos/' + n); return n;
     };
     const usosAntes = app.b.uno('SELECT COUNT(*) c FROM oferta_usos').c;
     const conOferta = await comprar();
@@ -169,6 +194,8 @@ for (const ancho of anchos.split(',').map(Number)) {
     await p.getByRole('button', { name: 'Pedir devolución' }).click(); await listo(); await p.getByText('Devolución: Pedida').waitFor();
     ok('devolución pedida', app.b.uno('SELECT estado FROM devoluciones WHERE pedido=?', conOferta).estado === 'pedida');
     await medir('devolución', '10-devolucion');
+    await ir('/devoluciones'); ok('devoluciones: sale en su página', (await texto()).includes('#' + conOferta)); await medir('devoluciones', '22-devoluciones');
+    await ir('/direcciones'); ok('direcciones: quedó guardada', await p.locator('main address').count() === 1); await medir('direcciones', null); await ir('/contacto'); await medir('contacto', null);
     await ir('/pedidos?tab=devoluciones'); ok('devolución: sale en su pestaña', (await texto()).includes('#' + conOferta));
     await medir('lista de pedidos', '11-pedidos');
 

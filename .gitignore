@@ -6,3 +6,6 @@ privado/
 capturas/
 .wrangler/
 .dev.vars
+
+# accesos de Windows: llevan rutas de esta computadora
+*.lnk

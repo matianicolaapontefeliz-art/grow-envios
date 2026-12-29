@@ -100,7 +100,7 @@ test('la web protege cuentas, panel y archivos', async t => {
     const r = await fetch(url + ruta, cuerpo === undefined ? { headers: { cookie: galleta } } : { method: 'POST', headers: { 'content-type': 'application/json', origin: url, 'x-grow-envios': '1', cookie: galleta, ...mas }, body: JSON.stringify(cuerpo) });
     return { estado: r.status, galleta: r.headers.get('set-cookie')?.split(';')[0], texto: await r.text(), cabeza: r.headers };
   };
-  assert.equal((await pedir('/api/panel/datos')).estado, 401);
+  assert.equal((await pedir('/api/panel/hoy')).estado, 401);
   assert.equal((await pedir('/api/pedidos')).estado, 401);
   assert.equal((await pedir('/api/registro', { nombre: 'Ana', correo: 'a@ejemplo.test', clave: 'larga-123' }, '', { origin: 'https://otro.sitio' })).estado, 403);
   const ana = await pedir('/api/registro', { nombre: 'Ana', correo: 'a@ejemplo.test', clave: 'larga-123' }), leo = await pedir('/api/registro', { nombre: 'Leo', correo: 'l@ejemplo.test', clave: 'larga-123' });
@@ -110,10 +110,10 @@ test('la web protege cuentas, panel y archivos', async t => {
   assert.equal((await pedir('/api/pedidos/' + compra.numero, undefined, leo.galleta)).estado, 404);
   assert.equal((await pedir('/api/demo/pagar', { sesion: compra.sesion, resultado: 'aprobado' }, leo.galleta)).estado, 404);
   assert.equal((await pedir('/api/pagos/aviso', { sesion: compra.sesion, resultado: 'aprobado' })).estado, 401); // sin firma
-  assert.equal((await pedir('/api/panel/datos', undefined, ana.galleta)).estado, 401);
+  assert.equal((await pedir('/api/panel/hoy', undefined, ana.galleta)).estado, 401);
   assert.equal((await pedir('/api/panel/entrar', { clave: 'clave-de-prueba-123' })).estado, 401); // falta el segundo paso
   const codigo = totp(secreto, Math.floor(Date.now() / 30000)), dueno = await pedir('/api/panel/entrar', { clave: 'clave-de-prueba-123', codigo });
-  assert.equal(dueno.estado, 200); assert.equal((await pedir('/api/panel/datos', undefined, dueno.galleta)).estado, 200);
+  assert.equal(dueno.estado, 200); assert.equal((await pedir('/api/panel/hoy', undefined, dueno.galleta)).estado, 200);
   assert.equal((await pedir('/api/panel/entrar', { clave: 'clave-de-prueba-123', codigo })).estado, 401); // el código no se reutiliza
   for (const r of ['/../src/config.js', '/%2e%2e/src/config.js', '/src/app.js', '/.env']) assert.doesNotMatch((await pedir(r)).texto, /CLAVE_DATOS|createServer/, r);
   assert.match((await pedir('/')).cabeza.get('content-security-policy'), /default-src 'none'/);

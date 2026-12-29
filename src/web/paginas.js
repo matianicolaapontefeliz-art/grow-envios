@@ -1,0 +1,2 @@
+// Direcciones que existen en la tienda. Las usan el servidor local y Cloudflare: una sola lista.
+export const PAGINAS = /^\/(|buscar|categorias|favoritos|comparar|carrito|pagar|pasarela\/demo_[\w-]+|entrar|encontrar|pedidos|pedidos\/\d+|devoluciones|direcciones|cuenta|avisos|ayuda|contacto|rastreo\/[A-Za-z0-9]+|legal\/(envios|terminos|privacidad|devoluciones|creditos)|panel|c\/[a-z]+(\/[a-z]+)?|p\/[a-z0-9-]+)$/;

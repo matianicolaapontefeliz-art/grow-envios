@@ -37,6 +37,10 @@ const TRAZOS = {
   ayuda: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01',
   fuera: 'M14 4h6v6M20 4l-9 9M19 14v6H4V5h6',
   derecha: 'M9 6l6 6-6 6',
+  estrella: 'M12 4l2.500 5.200 5.500.8-4 4 1 5.600L12 17l-5 2.600 1-5.600-4-4 5.500-.8z',
+  comparar: 'M4 5h6v14H4zM14 5h6v14h-6z',
+  mensaje: 'M4 5h16v11H10l-4 4v-4H4z',
+  lugar: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
   izquierda: 'M15 6l-6 6 6 6',
 };
 export function icono(nombre, tam = 24) {
@@ -46,10 +50,14 @@ export function icono(nombre, tam = 24) {
   return s;
 }
 
+const sinRed = () => Object.assign(new Error('SIN_RED'), { codigo: 'SIN_RED' });
 export async function api(ruta, cuerpo) {
-  const r = await fetch('/api/' + ruta, cuerpo === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', 'x-grow-envios': '1' }, body: JSON.stringify(cuerpo) });
-  const d = await r.json().catch(() => ({ error: 'FALLO_INTERNO' }));
-  if (!r.ok) throw Object.assign(new Error(d.error), { codigo: d.error, datos: d.datos });
+  const signal = AbortSignal.timeout(30000); let r, d;
+  try {
+    r = await fetch('/api/' + ruta, cuerpo === undefined ? { signal } : { method: 'POST', signal, headers: { 'content-type': 'application/json', 'x-grow-envios': '1' }, body: JSON.stringify(cuerpo) });
+    d = await r.json();
+  } catch (e) { if (e instanceof SyntaxError) d = { error: 'FALLO_INTERNO' }; else throw sinRed(); }
+  if (!r.ok || d.error) throw Object.assign(new Error(d.error), { codigo: d.error, datos: d.datos });
   return d;
 }
 
