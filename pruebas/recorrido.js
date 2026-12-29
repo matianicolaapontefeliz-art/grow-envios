@@ -54,10 +54,14 @@ for (const ancho of anchos.split(',').map(Number)) {
     const m = await p.evaluate(() => {
       const ver = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.opacity !== '0'; };
       const nom = e => `${e.tagName.toLowerCase()}.${e.getAttribute('class') || ''} «${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 24)}»`;
-      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]):not([type=radio]),textarea,summary')].filter(ver).filter(e => { const r = e.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; })
+      const chicos = [...document.querySelectorAll('a,button,select,input:not([type=checkbox]):not([type=radio]),textarea,summary')].filter(ver).filter(e => { const r = (e.matches('.ficha-ir') ? e.closest('article') : e).getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }) // el enlace de la tarjeta la cubre entera
         .map(e => `${nom(e)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`);
-      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.oculto,.carril,.tira,.categorias,.en-fila,svg') && e.textContent.trim()).filter(e => {
-        const s = getComputedStyle(e); return (s.textOverflow === 'ellipsis' || s.overflow === 'hidden' || (s.webkitLineClamp && s.webkitLineClamp !== 'none')) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+      const cortados = [...document.querySelectorAll('body *')].filter(ver).filter(e => !e.closest('.oculto,.carril,.tira,.subs-foto,.puestos,svg') && e.textContent.trim()).filter(e => {
+        const s = getComputedStyle(e); if (!(s.textOverflow === 'ellipsis' || /hidden|clip/.test(s.overflow) || (s.webkitLineClamp && s.webkitLineClamp !== 'none'))) return false;
+        // Una foto o una forma sí puede salirse de su caja; una letra, nunca
+        const c = e.getBoundingClientRect(), w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        for (let n; (n = w.nextNode());) { if (!n.data.trim() || n.parentElement.closest('.oculto,option,select,.tira,details:not([open])>:not(summary)')) continue; let y = n.parentElement; while (y !== e && !/auto|scroll/.test(getComputedStyle(y).overflowY)) y = y.parentElement; if (y !== e) continue; /* se ve bajando con el dedo */ const r = document.createRange(); r.selectNodeContents(n); for (const x of r.getClientRects()) if (x.width && (x.left < c.left - 1 || x.right > c.right + 1 || x.top < c.top - 3 || x.bottom > c.bottom + 3)) return true; }
+        return false;
       }).map(nom);
       return { desborde: document.documentElement.scrollWidth - document.documentElement.clientWidth, chicos, cortados };
     });
@@ -69,7 +73,7 @@ for (const ancho of anchos.split(',').map(Number)) {
   try {
     /* Inicio */
     await ir('/');
-    ok('inicio: 4 anuncios, 10 categorías y las 4 secciones', await p.locator('.anuncio').count() === 4 && await p.locator('.categoria').count() === 10 && await texto().then(t => ['Ofertas de hoy', 'Menos de US$10', 'Novedades', 'Para ti'].every(x => t.includes(x))));
+    ok('inicio: portada con productos, 10 categorías y las secciones', await p.locator('.flotante').count() >= 6 && await p.locator('.puesto').count() === 10 && await texto().then(t => ['Ofertas de hoy', 'Menos de US$10', 'Novedades', 'Para ti'].every(x => t.includes(x))));
     const columnas = await p.locator('.rejilla').first().evaluate(r => getComputedStyle(r).gridTemplateColumns.split(' ').length);
     ok(`inicio: ${columnas} columnas`, columnas === (ancho < 600 ? 2 : ancho < 1024 ? 3 : ancho < 2000 ? 5 : ancho < 3000 ? 6 : 8));
     const antes = await p.locator('.rejilla .ficha').count();
@@ -85,11 +89,11 @@ for (const ancho of anchos.split(',').map(Number)) {
     await p.locator('.cat-tarjeta .opcion', { hasText: 'Ollas y sartenes' }).click(); await listo();
     ok('subcategoría: ruta «Inicio › Cocina › Ollas y sartenes»', (await p.locator('.migas li').allInnerTexts()).join('/') === 'Inicio/Cocina/Ollas y sartenes' && await p.locator('.rejilla .ficha').count() > 0, (await p.locator('.migas li').allInnerTexts()).join('|'));
     await medir('subcategoría', '16-subcategoria');
-    await p.locator('.rejilla .ficha').first().click(); await listo(); await p.locator('.migas a', { hasText: 'Cocina' }).click(); await listo();
+    await p.locator('.rejilla .ficha-ir').first().click(); await listo(); await p.locator('.migas a', { hasText: 'Cocina' }).click(); await listo();
     ok('la ruta devuelve a la categoría', p.url().endsWith('/c/cocina') && await p.locator('main h1').innerText() === 'Cocina');
     await ir('/');
-    await p.locator('.anuncio').first().click(); await listo();
-    ok('el anuncio de ofertas abre las ofertas', p.url().includes('oferta=1') && await p.locator('main h1').innerText() === 'Ofertas');
+    await p.getByRole('link', { name: 'Ver las ofertas' }).click(); await listo();
+    ok('el botón de la portada abre las ofertas', p.url().includes('oferta=1') && await p.locator('main h1').innerText() === 'Ofertas');
 
     /* Buscar */
     await ir('/');
@@ -113,7 +117,7 @@ for (const ancho of anchos.split(',').map(Number)) {
     await ir('/buscar');
     await p.getByRole('button', { name: /^Filtros/ }).click();
     const filtro = (grupo, opcion) => p.getByRole('group', { name: grupo }).getByRole('button', { name: opcion }).click();
-    const cuantos = async () => parseInt(await p.locator('main .titulo-lista .gris').innerText(), 10);
+    const cuantos = async () => parseInt(await p.locator('main .cuantos').innerText(), 10);
     const todos = await cuantos();
     ok('catálogo completo', todos === 198, String(todos));
     await filtro('Categoría', /^Cocina/); await listo(); ok('filtro por categoría', await cuantos() === 20, String(await cuantos()));
@@ -124,10 +128,22 @@ for (const ancho of anchos.split(',').map(Number)) {
     await filtro('Descuento', /^En oferta/); await listo(); const enOferta = await cuantos(); ok('filtro por descuento', enOferta > 0 && enOferta < todos && await p.locator('.rejilla .ficha').count() === await p.locator('.rejilla .rebaja').count());
     await filtro('Descuento', /^En oferta/); await filtro('Envío', /^Llega en 12/); await listo(); ok('filtro por envío', await cuantos() > 0 && await cuantos() < todos);
     await medir('filtros abiertos', '04-filtros');
-    await p.locator('.chip').first().click(); await listo(); ok('quitar un filtro con su X', await cuantos() === todos);
+    await p.locator(ancho < 1024 ? '.hoja-filtros .chip' : '.barra-lista .chip').first().click(); await listo(); ok('quitar un filtro con su X', await cuantos() === todos);
+    if (ancho < 1024) { await p.locator('.ver-resultados').click(); await p.waitForTimeout(400); ok('la hoja de filtros se cierra', await p.locator('dialog[open]').count() === 0); }
     const precios = async () => (await p.locator('.rejilla .precio-ficha').allInnerTexts()).slice(0, 12).map(x => +x.replace(/[^\d.]/g, ''));
     await p.getByLabel('Ordenar').selectOption('menor'); await listo(); let l = await precios(); ok('orden de menor a mayor', l.every((v, k) => !k || v >= l[k - 1]), l.join());
     await p.getByLabel('Ordenar').selectOption('mayor'); await listo(); l = await precios(); ok('orden de mayor a menor', l.every((v, k) => !k || v <= l[k - 1]), l.join());
+
+    /* Vista rápida, agregar rápido y volver al mismo lugar */
+    await ir('/c/cocina'); await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(300);
+    const carta = p.locator('.ficha:not(.destacada)', { hasText: 'Vaso térmico' }).first(); await carta.scrollIntoViewIfNeeded(); await carta.hover(); await carta.locator('.ojo').click(); await p.locator('.vista h2').waitFor();
+    ok('vista rápida: abre encima, sin cambiar de página', p.url().endsWith('/c/cocina') && (await p.locator('.vista').innerText()).includes('Agregar al carrito')); await medir('vista rápida', '23-vista-rapida');
+    await p.goBack(); await p.waitForTimeout(400); ok('vista rápida: «atrás» la cierra y sigue en la lista', p.url().endsWith('/c/cocina') && await p.locator('dialog[open]').count() === 0);
+    await carta.locator('.sumar').click(); await p.locator('#nota .resumen').waitFor(); ok('agregar rápido: sale el resumen y sube el número', (await p.locator('.globo').filter({ visible: true }).first().innerText()) === '1');
+    await p.waitForTimeout(700); await p.screenshot({ path: join(salida || dir, `${ancho}-24-agregado.png`) });
+    const lugar = await p.evaluate(() => scrollY); await carta.locator('.ficha-ir').click(); await p.locator('.prod h1').waitFor(); await p.goBack(); await p.locator('.rejilla .ficha').first().waitFor(); await p.waitForTimeout(600);
+    ok('volver: la lista queda donde iba', Math.abs(await p.evaluate(() => scrollY) - lugar) < 120, `${lugar} → ${await p.evaluate(() => scrollY)}`);
+    await p.evaluate(() => localStorage.removeItem('ge-carrito'));
 
     /* Producto agotado */
     await ir('/p/hogar-14');
@@ -150,11 +166,22 @@ for (const ancho of anchos.split(',').map(Number)) {
     const orden = await p.evaluate(() => ['.galeria', 'h1', '.precio-grande', '.info>.datos', '.info [role=group]', '.accion', '#preguntas', '#resenas'].map(q => document.querySelector('main ' + q)).every((e, k, l) => e && (!k || l[k - 1].compareDocumentPosition(e) & 4)));
     ok('producto: fotos, nombre, precio, entrega, variantes, comprar, preguntas y reseñas, en ese orden', orden && (await texto()).includes('Nuevo'));
     await medir('producto en oferta', '06-producto-oferta');
-    for (let k = 0; k < 2; k++) await p.locator('.parecidos button[aria-pressed=false]').first().click();
+    for (let k = 0; k < 2; k++) await p.locator('.con-comparar>button[aria-pressed=false]').first().click();
     await p.getByRole('link', { name: 'Comparar los 3' }).click(); await listo(); ok('comparar 3 productos', await p.locator('.comparacion thead th').count() === 3); await medir('comparar', '18-comparar');
     await ir('/p/' + oferta.x.id); await p.locator('.accion .btn').click(); await ir('/carrito');
     ok('carrito: se ve el descuento', (await texto()).includes('Descuento'));
     await medir('carrito', '07-carrito');
+    /* Cambiar la variante, quitar y deshacer */
+    const conTallas = app.vitrina.lista('DO').find(e => !e.agotado && e.variantes.filter(v => !v.agotado).length > 1 && e.x.id !== oferta.x.id), abiertas = conTallas.variantes.filter(v => !v.agotado), carritoAntes = await p.evaluate(() => localStorage.getItem('ge-carrito'));
+    await p.evaluate(x => localStorage.setItem('ge-carrito', JSON.stringify(x)), [{ v: abiertas[0].id, c: 2 }, { v: variante(app, 'cocina-17'), c: 1 }]); await ir('/carrito');
+    const enCarro = () => p.evaluate(() => JSON.parse(localStorage.getItem('ge-carrito'))), total = () => p.locator('.desglose .total').last().innerText();
+    await p.locator('.elige-opcion select').first().selectOption(String(abiertas[1].id)); await listo(); ok('carrito: se cambia la variante ahí mismo', (await enCarro())[0].v === abiertas[1].id && (await enCarro())[0].c === 2);
+    const totalAntes = await total(); await p.getByRole('button', { name: /^Agregar uno/ }).last().click(); await listo(); ok('carrito: la cantidad cambia el total', await total() !== totalAntes); await p.getByRole('button', { name: /^Quitar uno/ }).last().click(); await listo();
+    await p.locator('.linea').first().getByRole('button', { name: /^Quitar (?!uno)/ }).click(); await p.locator('.nota-boton').waitFor(); await p.waitForTimeout(400); const sinUno = (await enCarro()).length; await medir('carrito con deshacer', '25-deshacer');
+    await p.locator('.nota-boton').click(); await listo(); ok('carrito: quitar y deshacer deja todo como estaba', sinUno === 1 && (await enCarro())[0].v === abiertas[1].id && (await enCarro())[0].c === 2 && await total() === totalAntes, JSON.stringify(await enCarro()));
+    ok('carrito: máximo 4 sugerencias', await p.locator('.sugeridos .ficha').count() <= 4);
+    await p.evaluate(() => localStorage.setItem('ge-carrito', '[]')); await ir('/carrito'); ok('carrito vacío: dibujo, frase y productos', await p.locator('.canasta').count() === 1 && await p.locator('.sugeridos .ficha').count() === 4); await medir('carrito vacío', '26-carrito-vacio');
+    await p.evaluate(x => localStorage.setItem('ge-carrito', x), carritoAntes); await ir('/carrito');
     await p.getByRole('button', { name: 'Guardar para después' }).click(); await p.locator('#despues').waitFor(); ok('guardar para después saca el producto del carrito', await p.getByRole('button', { name: 'Continuar al pago' }).count() === 0);
     await p.getByRole('button', { name: 'Mover al carrito' }).click(); await p.getByRole('button', { name: 'Continuar al pago' }).waitFor(); ok('y se puede devolver al carrito', await p.locator('#despues').count() === 0);
     const comprar = async () => {

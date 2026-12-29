@@ -1,7 +1,7 @@
 // EL ESTANTE: qué productos se muestran según lo que se busca y se filtra. Todo se resuelve en el
 // servidor y va por páginas, para que el celular baje solo lo que se ve.
 import { CATEGORIAS, nombreCat, nombreSub } from './categorias.js';
-import { FILTROS, atributosDe, nombreValor, ordenTallas } from './atributos.js';
+import { FILTROS, atributosDe, tonosDe, nombreValor, ordenTallas } from './atributos.js';
 import { palabras } from './texto.js';
 
 export const PAGINA = 20;
@@ -17,8 +17,11 @@ export function crearEstante({ vitrina, catalogo, buscador, opiniones }) {
 
   // Lo que lleva una tarjeta
   const ficha = (e, i) => {
-    const { x, variantes, desde, antes, pct, fin, quedan, agotado, dias } = e, r = opiniones.resumen(x.id);
-    return { id: x.id, cat: x.cat, sub: x.sub, nombre: i ? x.nombre_en : x.nombre, foto: x.foto, vista: catalogo.vista(x.foto), desde, antes, pct, fin, quedan, ...(agotado ? { agotado } : {}), dias, ...(new Set(variantes.filter(v => !v.agotado).map(v => v.total)).size > 1 ? { varios: true } : {}), ...(r ? { nota: r } : {}) };
+    const { x, variantes, desde, antes, pct, fin, quedan, agotado, dias } = e, r = opiniones.resumen(x.id), hay = variantes.filter(v => !v.agotado);
+    // Lo que se puede elegir: los colores si se vende por color; si no, el nombre de cada opción (tallas, tamaños…)
+    const tonos = x.eje === 'Color' ? [...new Set(hay.flatMap(v => tonosDe(v.nombre)))] : [];
+    return { id: x.id, cat: x.cat, sub: x.sub, nombre: i ? x.nombre_en : x.nombre, foto: x.foto, vista: catalogo.vista(x.foto), desde, antes, pct, fin, quedan, ...(agotado ? { agotado } : {}), dias, ...(new Set(variantes.filter(v => !v.agotado).map(v => v.total)).size > 1 ? { varios: true } : {}), ...(r ? { nota: r } : {}),
+      ...(catalogo.recorte(x.foto) ? { recorte: true } : {}), ...(tonos.length ? { tonos } : {}), eje: i ? x.eje_en : x.eje, opciones: hay.map(v => i ? v.nombre_en : v.nombre), ...(hay.length === 1 ? { v: hay[0].id } : {}) };
   };
 
   // Mezcla categorías para que no salga todo igual; primero las que ya miró
@@ -86,7 +89,8 @@ export function crearEstante({ vitrina, catalogo, buscador, opiniones }) {
       return { corregida, lugares: [...lugares].sort((a, c) => c[1] - a[1]).slice(0, 2).map(([k]) => { const [cat, sub] = k.split('/'); return { cat, sub, nombre: `${nombreCat(cat, i)} › ${nombreSub(cat, sub, i)}` }; }), productos: es.slice(0, 5).map(e => ({ id: e.x.id, nombre: i ? e.x.nombre_en : e.x.nombre, foto: e.x.foto, desde: e.desde })) };
     },
     // Varios por su número, en el orden pedido (guardados, vistos, comparar)
-    varios(p, ids) { const i = p.idioma === 'en' ? 1 : 0; return ids.map(id => vitrina.uno(p.codigo, id)).filter(Boolean).map(e => ficha(e, i)); },
+    // conVariantes: también las opciones con su número, para cambiarlas desde el carrito
+    varios(p, ids, conVariantes) { const i = p.idioma === 'en' ? 1 : 0; return ids.map(id => vitrina.uno(p.codigo, id)).filter(Boolean).map(e => ({ ...ficha(e, i), ...(conVariantes ? { variantes: e.variantes.map(v => ({ id: v.id, nombre: i ? v.nombre_en : v.nombre, total: v.total, ...(v.antes ? { antes: v.antes } : {}), ...(v.agotado ? { agotado: true } : {}) })) } : {}) })); },
     // De la misma subcategoría y precio cercano; si faltan, de la misma categoría
     parecidos(p, id, cuantos = 8) {
       const i = p.idioma === 'en' ? 1 : 0, todo = vitrina.lista(p.codigo), yo = todo.find(e => e.x.id === id); if (!yo) return [];
@@ -98,8 +102,10 @@ export function crearEstante({ vitrina, catalogo, buscador, opiniones }) {
       const clave = vitrina.lista(p.codigo); if (portadas.has(clave)) return portadas.get(clave);
       const i = p.idioma === 'en' ? 1 : 0, hay = vitrina.lista(p.codigo).filter(e => !e.agotado), diez = tramos(p)[0][1], n = 10, f = l => l.slice(0, n).map(e => ficha(e, i));
       const cuenta = new Map(); for (const e of vitrina.lista(p.codigo)) { cuenta.set(e.x.cat, (cuenta.get(e.x.cat) || 0) + 1); const k = e.x.cat + '/' + e.x.sub; cuenta.set(k, (cuenta.get(k) || 0) + 1); }
+      // La foto de cada subcategoría: el primer producto suyo que hay y que tiene recorte
+      const foto = new Map(); for (const e of [...hay.filter(e => catalogo.recorte(e.x.foto)), ...hay]) { const k = e.x.cat + '/' + e.x.sub; if (!foto.has(k)) foto.set(k, e.x.foto); }
       const hecha = {
-        categorias: Object.entries(CATEGORIAS).filter(([c]) => cuenta.has(c)).map(([c, { nombre, subs }]) => ({ id: c, nombre: nombre[i], n: cuenta.get(c), subs: Object.entries(subs).filter(([s]) => cuenta.has(c + '/' + s)).map(([s, [nom]]) => ({ id: s, nombre: nom[i], n: cuenta.get(c + '/' + s) })) })),
+        categorias: Object.entries(CATEGORIAS).filter(([c]) => cuenta.has(c)).map(([c, { nombre, subs }]) => ({ id: c, nombre: nombre[i], n: cuenta.get(c), subs: Object.entries(subs).filter(([s]) => cuenta.has(c + '/' + s)).map(([s, [nom]]) => ({ id: s, nombre: nom[i], n: cuenta.get(c + '/' + s), foto: foto.get(c + '/' + s), ...(catalogo.recorte(foto.get(c + '/' + s)) ? { recorte: true } : {}) })) })),
         portada: { ofertas: f(hay.filter(e => e.pct).sort((a, c) => (a.fin || Infinity) - (c.fin || Infinity) || c.pct - a.pct)), mayorRebaja: Math.max(0, ...hay.map(e => e.pct || 0)), baratos: f(hay.filter(e => e.desde < diez).sort(ORDENES.menor)), nuevos: f(hay.filter(e => e.x.creado).sort(ORDENES.nuevos)) },
       };
       portadas.set(clave, hecha); return hecha;

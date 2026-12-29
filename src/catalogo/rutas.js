@@ -30,7 +30,7 @@ export function rutasCatalogo({ cfg, paises, precios, vitrina, catalogo, estante
     { ruta: 'GET /api/tienda', publica: true, f: tienda },
     { ruta: 'GET /api/catalogo', publica: true, f: conPais(({ p, pedido }) => estante.consultar(p, pedido)) },
     { ruta: 'GET /api/sugerir', publica: true, f: conPais(({ p, pedido }) => estante.sugerir(p, String(pedido.q || '').slice(0, 60))) },
-    { ruta: 'GET /api/fichas', publica: true, f: conPais(({ p, pedido }) => estante.varios(p, String(pedido.ids || '').split(',').filter(x => /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60))) },
+    { ruta: 'GET /api/fichas', publica: true, f: conPais(({ p, pedido }) => estante.varios(p, String(pedido.ids || '').split(',').filter(x => /^[a-z0-9-]{1,40}$/.test(x)).slice(0, 60), pedido.variantes === '1')) },
     { ruta: `GET /api/producto/${ID}`, publica: true, f: producto },
     { ruta: `POST /api/producto/${ID}/pregunta`, quien: 'c', f: ({ cli, k, d, limite }) => { limite('pregunta:' + cli, 10, 3600); return opiniones.preguntar(k, cli, d); } },
   ];

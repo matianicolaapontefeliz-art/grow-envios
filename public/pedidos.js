@@ -1,6 +1,7 @@
 // Mis pedidos: pestañas, detalle con seguimiento por paquete, reseñas, avisos y página de prueba del transportista.
 import { h, api, nota, icono, svg, imagen } from '/comun.js';
 import { E, t, par, a, ir, btn, irBoton, dinero, dia, momento, guardar, leer, foto, vacio, etiqueta, estado, migas, doble, formulario, pieLegal } from '/base.js';
+import { formas, sello, encabezado } from '/formas.js';
 import { PASOS, LUGARES, PROBLEMAS } from '/textos.js';
 import { desglose, barraTotal } from '/compra.js';
 import { crearClave, formDevolucion } from '/cuenta.js';
@@ -17,13 +18,18 @@ const lugar = texto => { const [tipo, ciudad = ''] = String(texto || '').split('
 /* ───── Lista ───── */
 export async function pedidos() {
   const lista = await api('pedidos');
-  if (!lista.length) return [migas([t('pedidos')]), h('h1', t('pedidos')), vacio('pedidos', t('sinPedidos'), t('sinPedidosAyuda'), irBoton(t('seguir'), '/', 'principal'))];
+  if (!lista.length) return [encabezado('pedidos', h('h1', t('pedidos')), migas([t('pedidos')])), vacio('pedidos', t('sinPedidos'), t('sinPedidosAyuda'), irBoton(t('seguir'), '/', 'principal'))];
   const pedida = new URLSearchParams(location.search).get('tab');
   // Sin pestaña elegida se abre la primera que tenga algo en marcha
   const actual = PESTANAS.some(x => x[0] === pedida) ? pedida : ['camino', 'preparando', 'pagar', 'entregado', 'devoluciones'].find(k => lista.some(p => pestanaDe(p) === k)) || 'camino';
   const suyos = lista.filter(p => pestanaDe(p) === actual);
   const pestanas = h('div.pestanas.cinco', { role: 'tablist' }, PESTANAS.map(([k, v]) => { const n = lista.filter(p => pestanaDe(p) === k).length; return h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === actual), onclick: () => { history.replaceState(history.state, '', '/pedidos?tab=' + k); E.pintar(); } }, h('span', t(v)), n > 0 && h('b', String(n))); }));
-  return [migas([t('pedidos')]), h('h1', t('pedidos')), pestanas, suyos.length ? suyos.map(tarjetaPedido) : vacio('pedidos', t('sinEnPestana'), ''), pieLegal()];
+  return [encabezado('pedidos', h('h1', t('pedidos')), migas([t('pedidos')])), pestanas, suyos.length ? suyos.map(tarjetaPedido) : vacio('pedidos', t('sinEnPestana'), ''), pieLegal()];
+}
+// De un vistazo: cuánto camino lleva. La flecha va donde va el paquete.
+function avance(p) {
+  const n = { pagar: 0, preparando: 1, camino: 2, entregado: 3 }[pestanaDe(p)]; if (n === undefined) return null;
+  return h('div.avance', { 'aria-hidden': 'true' }, [1, 2, 3].map(k => h('i', { 'data-si': k <= n || null }, k === n && n < 3 && sello(16))));
 }
 function tarjetaPedido(p) {
   const q = vivos(p).filter(x => x.estado !== 'entregado'), atrasado = q.some(x => x.atraso);
@@ -31,7 +37,8 @@ function tarjetaPedido(p) {
   return a('a.tarjeta.pedido', '/pedidos/' + p.numero,
     h('div.fila', h('strong', `${t('pedido')} #${p.numero}`), h('span.sellos', atrasado && h('span.etiqueta.mal', t('atrasado')), etiqueta(p.devolucion?.estado === 'pedida' ? 'pedida' : p.estado))),
     h('div.miniaturas', p.lineas.filter(l => l.foto).slice(0, 5).map(l => foto(l.foto, l.nombre))),
-    cuando ? h('div.fecha-corta', icono('camion', 20), h('span', `${t(atrasado ? 'nuevaFecha' : 'fechaEstimada')}: `, h('strong', rango(cuando)))) : p.estado === 'entregado' && p.entregado ? h('div.fecha-corta', icono('bien', 20), h('span', `${t('entregadoEl')} ${dia(p.entregado)}`)) : null,
+    avance(p),
+    cuando ? h('div.fecha-corta', sello(18), h('span', `${t(atrasado ? 'nuevaFecha' : 'fechaEstimada')}: `, h('strong', rango(cuando)))) : p.estado === 'entregado' && p.entregado ? h('div.fecha-corta', icono('bien', 20), h('span', `${t('entregadoEl')} ${dia(p.entregado)}`)) : null,
     h('div.fila', h('span.gris', dia(p.creado)), h('strong', dinero(p.desglose.total, p.moneda))));
 }
 
@@ -47,7 +54,7 @@ function linea(q) {
     const x = hecho.get(k), como = j < ultimo || (j === ultimo && k === 'entregado') ? 'hecha' : j === ultimo ? 'ahora' : 'falta';
     const donde = x && lugar(x.lugar);
     return h('li', { 'data-estado': como, 'aria-current': como === 'ahora' ? 'step' : null },
-      h('span.punto', como === 'hecha' ? icono('bien', 20) : como === 'ahora' ? icono(EN_CAMINO.includes(k) ? 'camion' : 'pedidos', 20) : null),
+      h('span.punto', como === 'hecha' ? icono('bien', 20) : como === 'ahora' ? icono('flecha', 20) : null),
       h('div', h('strong', par(PASOS[k])), x && h('span', momento(x.cuando) + (donde ? ` · ${donde}` : ''))));
   }));
 }
@@ -119,10 +126,10 @@ export async function detalle(n) {
 
   const u = new URLSearchParams(location.search), codigo = p.codigo && h('div.tarjeta.suave.codigo', h('span', t('codigoT')), h('code', p.codigo), h('p.gris', t('codigoA', { n: `#${p.numero}` })));
   return [migas([t('pedidos'), '/pedidos'], [`#${p.numero}`]),
-    u.has('listo') && h('div.exito', { role: 'status' }, icono('bien', 32), h('strong', t('graciasT'))),
+    u.has('listo') && h('div.exito', { role: 'status' }, sello(32), h('strong', t('graciasT'))),
     u.get('pago') === 'no' && porPagar && h('div.alerta', { role: 'alert' }, icono('alerta'), h('span', t('noSeCobro'))),
     h('div.estado-grande', h('p.gris', `${t('pedido')} #${p.numero} · ${dia(p.creado)}`), h('h1', estado(p.estado)),
-      grande && h('div.fecha-grande' + (atrasado ? '.tarde' : ''), h('span', grande[0]), h('strong', grande[1]))),
+      grande && h('div.fecha-grande' + (atrasado ? '.tarde' : ''), { 'data-tema': 'mercado' }, formas('mercado'), h('span', grande[0]), h('strong', grande[1]))),
     h('div.dos',
       h('div.columna', p.paquetes.map((q, k) => paquete(p, q, k, p.paquetes.length, reportar))),
       h('div.columna.lado',
@@ -153,7 +160,7 @@ export async function avisos() {
   E.avisos = await api('avisos');
   const visto = leer('avisos-vistos', 0);
   if (E.avisos.length) guardar('avisos-vistos', E.avisos[0].cuando);
-  return [migas([t('cuenta'), '/cuenta'], [t('avisos')]), h('h1', t('avisos')), h('p.gris', t('avisosNota')),
+  return [encabezado('avisos', h('h1', t('avisos')), migas([t('cuenta'), '/cuenta'], [t('avisos')])), h('p.gris', t('avisosNota')),
     E.avisos.length ? E.avisos.map(x => a('a.tarjeta.aviso' + (x.cuando > visto ? '.nuevo' : ''), '/pedidos/' + x.pedido, h('div.fila.arriba', h('strong', x.asunto), h('span.gris', momento(x.cuando))), x.cuerpo.split('\n').filter(Boolean).slice(0, 3).map(l => h('p', l)), h('span.ver-todo', t('verPedido'), icono('derecha', 20))))
       : vacio('campana', t('sinAvisos'), t('sinAvisosT'), irBoton(t('seguir'), '/', 'principal'))];
 }

@@ -1,71 +1,50 @@
-// La portada: anuncios, categorías, ofertas, precios bajos, novedades y "Para ti".
-import { h, icono, imagen, urgente } from '/comun.js';
-import { E, t, a, leer, tira, traer, rejilla, cuantosVer, pieLegal } from '/base.js';
+// El inicio: portada con productos que flotan, ofertas, puestos de cada categoría, colección, pizarra de precios, novedades y "Para ti".
+import { h, icono, imagen, recorte } from '/comun.js';
+import { formas, fotoTema } from '/formas.js';
+import { E, t, a, btn, plata, leer, tira, traer, rejilla, cuantosVer, pieLegal, categoria, ficha, elecciones, agregar, vistaRapida } from '/base.js';
 
-/* ───── Anuncios propios ───── */
-// Foto de un anuncio: recorte alto para el celular (hasta 1200 px) y ancho para lo demás. La de 3840 px solo se ofrece a
-// pantallas de 1400 px o más: un celular no la puede bajar nunca.
-function fotoAnuncio(nombre, primera) {
-  const lista = (corte, medidas, tipo) => medidas.map(m => `/fotos/anuncio-${nombre}-${corte}-${m}.${tipo} ${m}w`).join(', ');
-  const fuentes = [['(min-width:1400px)', 'ancho', [1200, 2000, 3840], '74vw'], ['(min-width:600px)', 'ancho', [800, 1200, 2000], 'max(70vw, 640px)'], [null, 'alto', [400, 800, 1200], '52vw']];
-  const img = h('img', { alt: '', width: 1200, height: 1200, ...(primera ? { fetchpriority: 'high' } : { decoding: 'async' }) });
-  const caja = h('picture', fuentes.flatMap(([media, corte, medidas, sizes]) => ['avif', 'webp'].map(tipo => h('source', { media, type: 'image/' + tipo, sizes, srcset: lista(corte, medidas, tipo) }))), img);
-  if (primera) urgente(img);
+/* Foto de sala de la colección. La de 3840 px solo se ofrece a pantallas de 1400 px o más: un celular no la puede bajar nunca. */
+function fotoAnuncio(nombre) {
+  const lista = (corte, medidas, tipo) => medidas.map(m => `/fotos/anuncio-${nombre}-${corte}-${m}.${tipo} ${m}w`).join(', '), sizes = '(min-width:900px) 56vw, 94vw';
+  const img = h('img', { alt: '', width: 1200, height: 800, decoding: 'async', loading: 'lazy' });
+  const caja = h('picture', [['(min-width:1400px)', 'ancho', [1200, 2000, 3840]], ['(min-width:600px)', 'ancho', [800, 1200, 2000]], [null, 'alto', [400, 800, 1200]]].flatMap(([media, corte, medidas]) => ['avif', 'webp'].map(tipo => h('source', { media, type: 'image/' + tipo, sizes, srcset: lista(corte, medidas, tipo) }))), img);
   img.src = `/fotos/anuncio-${nombre}-alto-400.webp`; // al final: Safari la pediría antes de ver las medidas
   return caja;
 }
-function carrusel() {
-  const { ofertas, nuevos, mayorRebaja } = E.tienda.portada;
-  const anuncios = [
-    ofertas.length && ['.oscuro', 'anOfertas', mayorRebaja ? t('anOfertasT', { n: mayorRebaja }) : t('anOfertasN'), '/buscar?oferta=1', 'ofertas'],
-    nuevos.length && ['.verde', 'anNovedades', t('anNovedadesT'), '/buscar?orden=nuevos', 'novedades'],
-    ['.claro', 'anHogar', t('anHogarT'), '/c/hogar', 'hogar'],
-    ['.gris-anuncio', 'anTec', t('anTecT'), '/c/tecnologia', 'tecnologia'],
-  ].filter(Boolean);
-  const carril = h('div.carril', anuncios.map(([clase, titulo, texto, ruta, nombre], k) => a('a.anuncio' + clase, ruta,
-    h('span.anuncio-texto', h('strong', t(titulo)), h('span.anuncio-sub', texto), h('span.anuncio-boton', t('verYa'))),
-    h('span.anuncio-foto', !k && fotoAnuncio(nombre, true)))));
-  // Los otros anuncios bajan su foto cuando la pantalla ya cargó, o en cuanto alguien toca el carrusel
-  let pedidas = false;
-  const pedir = () => { if (pedidas) return; pedidas = true; carril.querySelectorAll('.anuncio-foto').forEach((x, k) => { if (k) x.append(fotoAnuncio(anuncios[k][4])); }); };
-  setTimeout(pedir, 3000); carril.addEventListener('scroll', pedir, { passive: true, once: true });
-  const paso = () => carril.firstElementChild.offsetWidth;
-  const actual = () => Math.round(carril.scrollLeft / paso());
-  const tope = () => Math.max(0, Math.round((carril.scrollWidth - carril.clientWidth) / paso()));
-  const irA = k => carril.scrollTo({ left: k * paso(), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  const puntos = anuncios.map((x, k) => h('button.punto-anuncio', { type: 'button', 'aria-label': t('anuncio', { n: k + 1, t: anuncios.length }), 'aria-current': k ? null : 'true', onclick: () => irA(k) }, h('i')));
-  carril.addEventListener('scroll', () => { const n = actual(); puntos.forEach((b, k) => k === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }, { passive: true });
-  const flecha = (clase, dibujo, texto, d) => h('button.btn.cuadro.flecha' + clase, { type: 'button', 'aria-label': t(texto), onclick: () => irA((actual() + d + tope() + 1) % (tope() + 1)) }, icono(dibujo));
-  const marco = h('section.anuncios', carril, flecha('.izq', 'izquierda', 'anterior', -1), flecha('.der', 'derecha', 'siguiente', 1), h('div.puntos', puntos));
-  // Pasa solo, salvo que lo estén tocando o prefieran menos movimiento
-  let quieto = false;
-  for (const [e, v] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false], ['touchstart', true]]) marco.addEventListener(e, () => { quieto = v; }, { passive: true });
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let visto = false;
-    const reloj = setInterval(() => {
-      if (marco.isConnected) visto = true; else { if (visto) clearInterval(reloj); return; }
-      if (!quieto && !document.hidden) irA((actual() + 1) % (tope() + 1));
-    }, 5000);
-  }
-  return marco;
-}
+/* ───── Portada: productos recortados que flotan sobre mango. Cada uno lleva a su categoría ───── */
+const FLOTAN = ['hogar-6', 'juguetes-10', 'tecnologia-1', 'deportes-16', 'calzado-16', 'cocina-2', 'juguetes-12'];
+const frente = () => h('section.frente', { 'data-tema': 'mercado' }, formas('mercado'),
+  h('div.frente-texto', h('h1', t('lema')), h('p', t('precioFinal')), h('div.botones', a('a.btn.principal', '/buscar?oferta=1', t('verOfertas')), a('a.btn', '/categorias', t('categorias')))),
+  h('div.flotan', FLOTAN.map((x, k) => { const c = categoria(x.split('-')[0]); return c && a('a.flotante.n' + (k + 1), '/c/' + c.id, { 'aria-label': c.nombre }, h('span', recorte('/fotos/' + x, { sizes: `(min-width:900px) 20vw, ${k ? 30 : 50}vw`, ...(k === 6 ? { loading: 'lazy' } : {}) }))); })));
 
-const seccion = (titulo, lista, ruta, arriba) => lista.length > 0 && h('section.seccion',
-  h('div.titulo-lista', h('h2', titulo), a('a.ver-todo', ruta, t('verTodo'), icono('derecha', 20))), tira(lista, arriba ? 0 : 9));
+/* ───── Categorías: un mosaico de puestos, cada uno con su color ───── */
+const mosaico = () => h('section.seccion', h('h2', t('lasCategorias')), h('nav.mosaico', { 'aria-label': t('categorias') }, E.tienda.categorias.map(c => a('a.puesto', '/c/' + c.id, { 'data-tema': c.id }, formas(c.id),
+  h('strong', c.nombre), recorte(fotoTema(c.id), { loading: 'lazy', sizes: '(min-width:900px) 18vw, 44vw' })))));
+
+/* ───── Colección destacada: una foto de sala y tres piezas que se asoman ───── */
+const destacada = () => categoria('hogar') && h('section.editorial', { 'data-tema': 'hogar' }, h('div.editorial-foto', fotoAnuncio('hogar')),
+  h('div.editorial-texto', formas('hogar'), h('h2', t('coleccionT')), h('p', t('coleccionF')), a('a.btn.negro.con-flecha', '/c/hogar', t('verHogar'), icono('flecha', 20)),
+    h('div.editorial-fotos', ['hogar-2', 'hogar-6', 'hogar-5'].map(x => recorte('/fotos/' + x, { loading: 'lazy', sizes: '(min-width:900px) 13vw, 30vw' })))));
+
+/* ───── Menos de US$10: la pizarra de precios del puesto ───── */
+function renglon(p) {
+  const f = h('span.foto', imagen(p.foto, { vista: p.vista, sizes: '96px', solo: [400], loading: 'lazy' }));
+  return h('article.renglon', { 'data-id': p.id }, f, h('div', a('a.ficha-ir', '/p/' + p.id, h('span.nombre', p.nombre)), elecciones(p)), h('strong.precio-ficha', plata(p.desde)),
+    btn(icono('mas'), () => p.v ? agregar(p.v, p, f.querySelector('img')) : vistaRapida(p), 'cuadro.sumar-renglon', { 'aria-label': `${t(p.v ? 'agregarCorto' : 'elegir')}: ${p.nombre}` }));
+}
+const cabeza = (titulo, ruta, sub) => h('div.titulo-lista', h('div', h('h2', titulo), sub && h('p', sub)), a('a.ver-todo', ruta, t('verTodo'), icono('flecha', 20)));
 
 export function inicio() {
-  const { ofertas, baratos, nuevos } = E.tienda.portada;
+  const { ofertas, baratos, nuevos, mayorRebaja } = E.tienda.portada;
   // "Para ti" llega aparte: primero las categorías que se han mirado
   const paraTi = h('div.columna', h('div.rejilla', [1, 2, 3, 4].map(() => h('div.esq.cuadrado')))), filtros = { orden: 'mezcla', gustos: leer('gustos', []).join(',') };
   traer('catalogo', { ...filtros, cuantos: cuantosVer('n') }).then(r => { paraTi.replaceChildren(...rejilla(r, filtros, 'n', 9)); }, () => paraTi.replaceChildren());
   return [
-    h('div.lema', h('h1', t('lema')), h('p.gris', t('precioFinal'))),
-    carrusel(),
-    h('nav.categorias', { 'aria-label': t('categorias') }, E.tienda.categorias.map((c, k) => a('a.categoria', '/c/' + c.id,
-      h('span.marco-foto', imagen(`/fotos/cat-${c.id}`, { circulo: true, sizes: '(min-width:600px) 12vw, 80px', width: 80, height: 80, loading: k < 5 ? 'eager' : 'lazy' })), h('span', c.nombre)))),
-    seccion(t('ofertasHoy'), ofertas, '/buscar?oferta=1', true),
-    seccion(t('menosDiez'), baratos, '/buscar?precio=0'),
-    seccion(t('novedades'), nuevos, '/buscar?orden=nuevos'),
+    frente(),
+    ofertas.length > 0 && h('section.banda', { 'data-tema': 'ofertas' }, formas('ofertas'), cabeza(t('ofertasHoy'), '/buscar?oferta=1', mayorRebaja ? t('anOfertasT', { n: mayorRebaja }) : ''), tira(ofertas)),
+    mosaico(), destacada(),
+    baratos.length > 0 && h('section.pizarra', cabeza(t('menosDiez'), '/buscar?precio=0'), h('div.renglones', baratos.slice(0, 9).map(renglon))),
+    nuevos.length > 0 && h('section.seccion', cabeza(t('novedades'), '/buscar?orden=nuevos'), h('div.tira.a-color', nuevos.slice(0, 8).map(p => ficha(p, 9, true)))),
     h('section.seccion', h('h2', t('paraTi')), paraTi),
     pieLegal(),
   ];

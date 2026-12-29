@@ -13,8 +13,9 @@ import ingles from '../../datos/ingles.txt';
 import productos2 from '../../datos/productos2.txt';
 import medidas from '../../datos/medidas.txt';
 import fotos from '../../datos/fotos-listas.txt';
+import recortes from '../../datos/recortes.txt';
 
-const DATOS = { 'productos.txt': productos, 'ingles.txt': ingles, 'productos2.txt': productos2, 'medidas.txt': medidas, 'fotos-listas.txt': fotos };
+const DATOS = { 'productos.txt': productos, 'ingles.txt': ingles, 'productos2.txt': productos2, 'medidas.txt': medidas, 'fotos-listas.txt': fotos, 'recortes.txt': recortes };
 const HORA = 36e5;
 
 export class Tienda extends DurableObject {

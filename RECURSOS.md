@@ -27,6 +27,9 @@ Dominio público (CC0 1.0): se pueden usar para vender, sin pagar y sin dar cré
 ## Otros recursos
 
 - **Letra Figtree:** licencia SIL Open Font License 1.1.
+- **Letra Sansita (títulos):** The Sansita Project Authors, Omnibus-Type, SIL Open Font License 1.1 (`public/fuentes/OFL-sansita.txt`). Recortada a las letras del español y el inglés.
+- **Productos recortados (`public/fotos/recorte`):** son las mismas fotos de ABO de la lista de abajo, con el fondo quitado.
+- **Formas de cada categoría y canasta del carrito vacío:** dibujos hechos para GROW Envíos, en SVG.
 - **Iconos y dibujo del recorrido:** hechos para GROW Envíos, en SVG.
 - **Logo:** el de GROW Envíos, puesto por Marco. Está redibujado en SVG (`public/logo.svg`, `public/icono.svg`) con las medidas del original; sus letras son Poppins Bold (SIL Open Font License 1.1) convertidas en trazos.
 

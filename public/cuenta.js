@@ -1,6 +1,7 @@
 // Todo lo del cliente en un solo lugar: pedidos, comprar otra vez, direcciones, devoluciones, avisos, guardados y ayuda.
 import { h, api, nota, icono } from '/comun.js';
 import { E, t, i, par, a, ir, btn, irBoton, dia, vacio, migas, tira, ficha, traer, guardados, entroCuenta, etiqueta, foto, doble, formulario, pieLegal } from '/base.js';
+import { encabezado } from '/formas.js';
 import { MOTIVOS, PREGUNTAS } from '/textos.js';
 import { camposDireccion, dirigida } from '/direccion.js';
 
@@ -22,11 +23,11 @@ export function entrar(sigue) {
       h('p.gris', t('separada')));
   };
   poner();
-  return [migas([t('cuenta')]), h('h1', t('tuCuenta')), caja, a('a.btn.ancho', '/encontrar', icono('buscar', 20), t('encontrar'))];
+  return [encabezado('cuenta', h('h1', t('tuCuenta')), migas([t('cuenta')])), caja, a('a.btn.ancho', '/encontrar', icono('buscar', 20), t('encontrar'))];
 }
 export function encontrar() {
   const enviar = enviarBtn(t('verMiPedido'));
-  return [migas([t('cuenta'), '/cuenta'], [t('encontrar')]), h('h1', t('encontrar')),
+  return [encabezado('pedidos', h('h1', t('encontrar')), migas([t('cuenta'), '/cuenta'], [t('encontrar')])),
     formulario({}, enviar, async d => { const r = await api('pedidos/encontrar', d); E.yo = await api('yo'); E.avisosYa(); ir('/pedidos/' + r.numero); },
       campo('numero', t('numeroPedido'), 'text', 'off', { inputmode: 'numeric' }), campo('codigo', t('codigoPedido'), 'text', 'off', { autocapitalize: 'characters', maxlength: '12' }), enviar), pieLegal()];
 }
@@ -50,7 +51,7 @@ export async function cuenta(instalar) {
   if (!E.yo) return [...entrar('/cuenta'), h('ul.menu', enlace('corazon', t('favoritos'), '/favoritos')), menuAyuda(instalar), pieLegal()];
   const otra = await traer('comprado').catch(() => []);
   const salir = async () => { E.yo = null; E.avisos = []; sessionStorage.removeItem('ge-borrador'); ir('/'); };
-  return [migas([t('cuenta')]), h('div', h('h1', E.yo.invitado ? t('invitado') : E.yo.nombre), h('p.gris', E.yo.correo)),
+  return [encabezado('cuenta', h('h1', E.yo.invitado ? t('invitado') : t('hola', { n: E.yo.nombre.split(' ')[0] })), migas([t('cuenta')]), E.yo.correo),
     E.yo.invitado && crearClave(),
     h('section.columna', h('h2', t('comprarYVer')), h('ul.menu', enlace('pedidos', t('pedidos'), '/pedidos'), enlace('volver', t('devoluciones'), '/devoluciones'), enlace('corazon', t('favoritos'), '/favoritos'), enlace('campana', t('avisos'), '/avisos'))),
     h('section.columna', { id: 'otra-vez' }, h('h2', t('comprarOtra')), otra.length ? tira(otra) : h('p.gris', t('comprarOtraVacio'))),
@@ -61,7 +62,7 @@ export async function cuenta(instalar) {
 }
 export async function favoritos() {
   const ids = guardados(), l = ids.length ? await traer('fichas', { ids: ids.slice(0, 60).join(',') }) : [];
-  return [migas([t('cuenta'), '/cuenta'], [t('favoritos')]), h('h1', t('favoritos')), l.length ? h('div.rejilla', l.map(ficha)) : vacio('corazon', t('favoritos'), t('favVacio'), irBoton(t('seguir'), '/', 'principal')), pieLegal()];
+  return [encabezado('favoritos', h('h1', t('favoritos')), migas([t('cuenta'), '/cuenta'], [t('favoritos')])), l.length ? h('div.rejilla', l.map(p => ficha(p))) : vacio('corazon', t('favoritos'), t('favVacio'), irBoton(t('seguir'), '/', 'principal')), pieLegal()];
 }
 
 /* ───── Direcciones ───── */
@@ -72,7 +73,7 @@ export async function direcciones() {
     caja.replaceChildren(h('div.tarjeta', h('h2', t(x ? 'editar' : 'nuevaDir')), formulario({ id: 'direccion' }, enviar, async direccion => { await api('direcciones', { pais: aqui, direccion, id }); nota(t('dirGuardada')); E.pintar(); }, camposDireccion(x ? datos : { nombre: E.yo.invitado ? '' : E.yo.nombre }), enviar)));
     caja.scrollIntoView({ block: 'start', behavior: 'smooth' }); caja.querySelector('input').focus({ preventScroll: true });
   };
-  return [migas([t('cuenta'), '/cuenta'], [t('direcciones')]), h('h1', t('direcciones')),
+  return [encabezado('direcciones', h('h1', t('direcciones')), migas([t('cuenta'), '/cuenta'], [t('direcciones')])),
     todas.length ? todas.map(x => h('div.tarjeta', dirigida(x), h('div.botones', x.pais === aqui && btn(t('editar'), () => editar(x)), doble(t('quitar'), async () => { await api(`direcciones/${x.id}/quitar`, {}); E.pintar(); })))) : h('p.gris', t('sinDirecciones')),
     btn([icono('mas', 20), t('nuevaDir')], () => editar(null), todas.length ? '' : 'principal'), caja, pieLegal()];
 }
@@ -86,7 +87,7 @@ export function formDevolucion(p) {
 export async function devoluciones() {
   const l = await api('pedidos'), hechas = l.filter(p => p.devolucion), pueden = l.filter(p => p.puedeDevolver);
   const fotos = p => h('div.miniaturas', p.lineas.filter(x => x.foto).slice(0, 5).map(x => foto(x.foto, x.nombre)));
-  return [migas([t('cuenta'), '/cuenta'], [t('devoluciones')]), h('h1', t('devoluciones')),
+  return [encabezado('devoluciones', h('h1', t('devoluciones')), migas([t('cuenta'), '/cuenta'], [t('devoluciones')])),
     pueden.length > 0 && h('section.columna', h('h2', t('seDevuelve')), pueden.map(p => h('details.tarjeta', h('summary', h('span.columna-corta', h('strong', `${t('pedido')} #${p.numero}`), fotos(p)), icono('abajo')), formDevolucion(p)))),
     hechas.length > 0 && h('section.columna', h('h2', t('enProceso')), hechas.map(p => a('a.tarjeta', '/pedidos/' + p.numero, h('div.fila', h('strong', `${t('pedido')} #${p.numero}`), etiqueta(p.devolucion.estado)), fotos(p)))),
     !pueden.length && !hechas.length && vacio('volver', t('sinDevolver'), t('sinDevolverT'), irBoton(t('pedidos'), '/pedidos', 'principal')),
@@ -96,14 +97,14 @@ export async function devoluciones() {
 /* ───── Ayuda y contacto ───── */
 export function ayuda() {
   const n = new URLSearchParams(location.search).get('pedido'), hay = /^\d+$/.test(n || '');
-  return [hay ? migas([t('pedidos'), '/pedidos'], [`#${n}`, '/pedidos/' + n], [t('ayuda')]) : migas([t('ayuda')]), h('h1', hay ? t('ayudaPedido', { n }) : t('ayuda')),
+  return [encabezado('ayuda', h('h1', hay ? t('ayudaPedido', { n }) : t('ayuda')), hay ? migas([t('pedidos'), '/pedidos'], [`#${n}`, '/pedidos/' + n], [t('ayuda')]) : migas([t('ayuda')])),
     h('div.columna', PREGUNTAS.map(([q, r]) => h('details.tarjeta', h('summary', h('span', par(q)), icono('abajo')), h('p', par(r))))),
     irBoton(t('contacto'), '/contacto', 'principal'), irBoton(hay ? t('verPedido') : t('pedidos'), hay ? '/pedidos/' + n : '/pedidos'), pieLegal()];
 }
 export function contacto() {
   const c = E.tienda.contacto, enviar = enviarBtn(t('enviarMensaje')), dato = (dibujo, titulo, valor, href) => valor && h('li', icono(dibujo), h('div', h('strong', titulo), href ? h('a.enlace', { href, ...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }, valor) : h('span', valor)));
   const hay = c.correo || c.whatsapp;
-  return [migas([t('contacto')]), h('h1', t('contacto')),
+  return [encabezado('contacto', h('h1', t('contacto')), migas([t('contacto')])),
     hay ? h('ul.datos.tarjeta', dato('mensaje', t('correo'), c.correo, 'mailto:' + c.correo), dato('telefono', t('whatsapp'), c.whatsapp, 'https://wa.me/' + (c.whatsapp || '').replace(/\D/g, '')), dato('reloj', t('horario'), c.horario), dato('lugar', t('direccionTienda'), c.direccion)) : h('p.gris', t('sinContacto')),
     h('h2', t('escribenos')), formulario({}, enviar, async (d, f) => { await api('contacto', d); f.reset(); nota(t('mensajeOk')); }, campo('correo', t('tuCorreo'), 'email', 'email', { value: E.yo?.correo || '' }), h('label.campo', t('tuMensaje'), h('textarea', { name: 'texto', required: true, minlength: '10', maxlength: '1000' })), enviar), pieLegal()];
 }

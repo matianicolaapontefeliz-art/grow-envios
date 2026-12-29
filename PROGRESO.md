@@ -3,6 +3,18 @@
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
 Lo publicado es la rama `nitidez` (29/12, commit 811b8e4, versión 5120d34f, con permiso de Marco), subida también a GitHub. Para volver a la versión publicada anterior: `npx wrangler rollback 218212a9-f010-47aa-b213-6f2e4dce7d4b`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
+## Rediseño «Un mercado que se mueve» (rama `mercado`)
+- [x] Copia de antes: carpeta `GROW-Envios-copia-antes-de-mercado` y etiqueta `antes-de-mercado`.
+- [x] Estilos nuevos en `public/mercado.css`; formas y colores de cada categoría en `public/formas.js`; vista rápida en `public/vista.js`. El panel no cambia.
+- [x] 144 productos recortados con `herramientas/recortes.py` (lista en `datos/recortes.txt`). Los que no salieron limpios van sobre una hoja blanca.
+- [x] Catálogo, carrito, inicio, producto, pago, pedidos y cuenta. Capturas en `capturas/mercado`.
+- [x] Frase nueva: «Se te antoja, te llega.» (también en los avisos y al instalar la app).
+- [ ] No hay barra de envío gratis: esa oferta no existe en la tienda.
+- [ ] 56 productos no tienen recorte y casi todos los productos tienen un solo color anotado: se arregla con las fotos y datos del proveedor.
+- [ ] Falta probar en un celular real.
+
+Pruebas del 29/12: `recorrido.js` completo en 360, 390, 768, 1440, 2560 y 3840 px; `dificil.js` 20 de 20; `navegador.js` 28 de 28; motor de Safari 25 de 25; sistema y tienda 17 de 17; `simular30.js` 24 de 24; nube simulada completa.
+
 ## Nitidez en todas las pantallas (rama `nitidez`, publicada en modo demo el 29/12)
 - [x] Las 4784 fotos nuevas responden bien en la página publicada, revisadas una por una.
 - [x] Ajuste guardado, publicado y en GitHub el 29/12 con permiso de Marco. Los 1225 archivos nuevos responden bien en la tienda publicada:

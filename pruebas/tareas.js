@@ -40,18 +40,18 @@ await tarea('1. Buscar unos tenis', async () => {
   for (const palabra of ['zapatillas', 'tennis', 'tenis']) {
     await p.goto(url + '/'); await listo();
     const n = await buscar(palabra), exactos = ahora ? !await p.locator('[data-parecidos]').count() : true;
-    if (n && exactos) { if (palabra === 'zapatillas') await foto('1-buscar'); await toque(p.locator('.rejilla .ficha').first()); return; }
+    if (n && exactos) { if (palabra === 'zapatillas') await foto('1-buscar'); await toque(p.locator('.rejilla .ficha-ir').first()); return; }
     tropiezo(`«${palabra}» no da resultados`); if (palabra === 'zapatillas') await foto('1-buscar');
   }
 });
 await tarea('2. Comparar 3 parecidos', async () => {
   await inicio();
-  await buscar('sartén'); await toque(p.locator('.rejilla .ficha').first());
+  await buscar('sartén'); await toque(p.locator('.rejilla .ficha-ir').first());
   if (ahora) {
     for (let i = 0; i < 2; i++) await toque(p.locator('.parecidos button[aria-pressed=false]').first());
     await toque(enlace(/^Comparar/).first()); await p.locator('.comparacion').waitFor(); await foto('2-comparar');
   } else { // no hay forma de verlos juntos: abrir uno, volver, abrir otro y recordar
-    for (let i = 0; i < 2; i++) { await toque(boton('Volver').first()); await p.goto(url + '/buscar?cat=cocina'); await listo(); t.toques += 2; await toque(p.locator('.rejilla .ficha').nth(i + 2)); }
+    for (let i = 0; i < 2; i++) { await toque(boton('Volver').first()); await p.goto(url + '/buscar?cat=cocina'); await listo(); t.toques += 2; await toque(p.locator('.rejilla .ficha-ir').nth(i + 2)); }
     tropiezo('No se pueden ver juntos: hay que recordar los datos'); await foto('2-comparar');
   }
 });
@@ -59,7 +59,7 @@ const direccion = async () => { for (const [c, v] of Object.entries(DIRECCION.DO
 let numero;
 await tarea('3. Comprar por primera vez', async () => {
   await inicio();
-  await buscar('sartén'); await toque(p.locator('.rejilla .ficha').first());
+  await buscar('sartén'); await toque(p.locator('.rejilla .ficha-ir').first());
   await toque(p.locator('.accion .btn.principal')); await toque(p.locator('#nota a'));
   await foto('3-carrito');
   await toque(boton('Continuar al pago'));

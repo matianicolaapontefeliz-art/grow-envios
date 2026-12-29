@@ -26,9 +26,9 @@ const fotosBien = async n => caso(`${n}: las fotos no salen estiradas`, await p.
 const sinDesborde = async n => caso(`${n}: nada se sale de la pantalla`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
 try {
-  await p.goto(url); await p.getByRole('heading', { name: 'Compra fácil. Te llega a casa.' }).waitFor(); await p.locator('.ficha img').first().waitFor();
+  await p.goto(url); await p.getByRole('heading', { name: 'Se te antoja, te llega.' }).waitFor(); await p.locator('.ficha img').first().waitFor();
   await p.waitForTimeout(600); await foto('1-inicio'); await sinDesborde('Inicio'); await fotosBien('Inicio');
-  await p.goto(url + '/buscar?q=sartén'); await p.locator('.ficha', { hasText: 'Sartén' }).first().click(); await p.getByRole('button', { name: 'Agregar al carrito' }).waitFor(); await foto('2-producto'); await sinDesborde('Producto'); await fotosBien('Producto');
+  await p.goto(url + '/buscar?q=sartén'); await p.locator('.ficha-ir', { hasText: 'Sartén' }).first().click(); await p.getByRole('button', { name: 'Agregar al carrito' }).waitFor(); await foto('2-producto'); await sinDesborde('Producto'); await fotosBien('Producto');
   caso('Producto: el botón de agregar se ve entero, sin taparlo el menú', await p.evaluate(() => { const b = document.querySelector('.accion .btn').getBoundingClientRect(), m = document.querySelector('.pie').getBoundingClientRect(); return b.bottom <= m.top && b.top >= 0; }));
   await p.getByText('ya incluido en el precio').waitFor(); caso('Producto: muestra fecha de entrega y costo de envío', (await p.locator('.datos').first().innerText()).includes('Llega entre'));
   await p.getByRole('button', { name: 'Agregar al carrito' }).click();
@@ -46,9 +46,9 @@ try {
   await p.waitForTimeout(4200); await foto('5-mi-pedido', true); await sinDesborde('Pedido');
 
   // Otros países
-  await p.locator('nav.pie a', { hasText: 'Inicio' }).click(); await p.locator('header select').selectOption('US'); await p.getByRole('heading', { name: 'Shop easy. It arrives at your door.' }).waitFor();
+  await p.locator('nav.pie a', { hasText: 'Inicio' }).click(); await p.locator('header select').selectOption('US'); await p.getByRole('heading', { name: 'You want it. It’s on its way.' }).waitFor();
   caso('Estados Unidos: inglés y dólares', (await p.locator('.ficha .precio-ficha').first().evaluate(e => e.lastChild.textContent)).startsWith('$'));
-  await p.locator('header select').selectOption('ES'); await p.getByRole('heading', { name: 'Compra fácil. Te llega a casa.' }).waitFor();
+  await p.locator('header select').selectOption('ES'); await p.getByRole('heading', { name: 'Se te antoja, te llega.' }).waitFor();
   caso('España: español y euros', (await p.locator('.ficha .precio-ficha').first().textContent()).includes('€'));
   await p.locator('header select').selectOption('DO');
 

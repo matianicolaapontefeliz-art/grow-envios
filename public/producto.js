@@ -1,7 +1,8 @@
 // La página de un producto. Orden fijo: fotos, nombre, precio total, entrega, variantes, comprar,
 // detalles, medidas, devolución, preguntas, reseñas y parecidos.
 import { h, api, nota, icono, imagen } from '/comun.js';
-import { E, t, a, ir, btn, dinero, dia, leer, guardar, contador, alCarrito, categoria, migas, traer, guardados, guardarProducto, estrellas, ficha, formulario } from '/base.js';
+import { E, t, a, ir, btn, dinero, plata, dia, leer, guardar, contador, agregar, categoria, migas, traer, corazon, estrellas, ficha, formulario } from '/base.js';
+import { formas, sello } from '/formas.js';
 
 export const nombresLugar = p => { const c = categoria(p.cat); return [c, c?.subs.find(s => s.id === p.sub)]; };
 
@@ -36,23 +37,20 @@ export async function producto(id) {
     imagen(ruta, { vista, sizes: GRANDE, tope: true, alt: k ? t('fotoN', { n: k + 1, t: p.fotos.length }) : p.nombre, width: 1200, height: 1200, ...(k ? { loading: 'lazy', fetchpriority: 'low' } : { fetchpriority: 'high' }) }))));
   const minis = p.fotos.map(({ ruta }, k) => h('button.mini', { type: 'button', 'aria-label': t('fotoN', { n: k + 1, t: p.fotos.length }), 'aria-current': k ? null : 'true', onclick: () => carril.scrollTo({ left: k * carril.clientWidth, behavior: 'smooth' }) }, imagen(ruta, { width: 56, height: 56, loading: 'lazy' })));
   carril.addEventListener('scroll', () => { const n = Math.round(carril.scrollLeft / (carril.clientWidth || 1)); minis.forEach((b, k) => k === n ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); }, { passive: true });
-  const puesto = () => guardados().includes(id);
-  const corazon = btn(icono('corazon'), async b => { const si = !puesto(); await guardarProducto(id, si); b.setAttribute('aria-pressed', String(si)); b.setAttribute('aria-label', t(si ? 'guardado' : 'favorito')); }, 'cuadro.corazon', { 'aria-pressed': String(puesto()), 'aria-label': t(puesto() ? 'guardado' : 'favorito') });
 
   const precio = h('div.precio-grande'), cifra = h('strong'), oferta = h('div.oferta-info'), llega = h('ul.datos');
-  const carro = () => { const x = icono('carrito'); x.classList.add('ico-carrito'); return x; };
   const botones = p.variantes.map(x => h('button.opcion', { type: 'button', disabled: !!x.agotado, onclick: () => { v = x; poner(); } }, x.agotado ? `${x.nombre} · ${t('agotado')}` : x.nombre));
-  const agregar = btn([carro(), h('span', t('agregar'))], b => {
-    alCarrito(v.id); import('/compra.js').catch(() => {}); b.replaceChildren(icono('bien'), h('span', t('agregadoB')));
-    clearTimeout(b.reloj); b.reloj = setTimeout(() => b.replaceChildren(carro(), h('span', t('agregar'))), 1600);
-    nota(t('agregado'), false, a('a', '/carrito', t('verCarrito')));
+  const boton = btn(h('span', t('agregar')), b => {
+    const k = Math.round(carril.scrollLeft / (carril.clientWidth || 1));
+    agregar(v.id, { ...p, variante: p.variantes.length > 1 ? v.nombre : '' }, carril.querySelectorAll('img')[k]); b.replaceChildren(h('span', t('agregadoB')));
+    clearTimeout(b.reloj); b.reloj = setTimeout(() => b.replaceChildren(h('span', t('agregar'))), 1600);
   }, 'principal.ancho');
-  if (p.agotado) { agregar.disabled = true; agregar.replaceChildren(h('span', t('agotado'))); }
+  if (p.agotado) { boton.disabled = true; boton.replaceChildren(h('span', t('agotado'))); }
   function poner() {
-    cifra.textContent = dinero(v.total);
-    precio.replaceChildren(h('p.precio', dinero(v.total)), ...(v.antes ? [h('s', h('span.oculto', t('antes') + ' '), dinero(v.antes)), h('b.rebaja', `−${v.pct}%`)] : []));
+    cifra.textContent = plata(v.total);
+    precio.replaceChildren(h('p.precio', plata(v.total)), ...(v.antes ? [h('s', h('span.oculto', t('antes') + ' '), plata(v.antes)), h('b.rebaja', `−${v.pct}%`)] : []));
     oferta.replaceChildren(...(v.pct ? [p.fin && contador(p.fin), p.quedan != null && h('span.quedan', t('quedan', { n: p.quedan })), h('p.gris.chico', t('notaAnterior'))].filter(Boolean) : []));
-    llega.replaceChildren(...(v.agotado ? [] : [h('li', icono('camion'), h('div', h('strong', t('llega', { a: dia(v.llega[0]), b: dia(v.llega[1]) })), h('span.gris', t('envioN', { v: dinero(v.envio) }))))]));
+    llega.replaceChildren(...(v.agotado ? [] : [h('li', sello(24), h('div', h('strong', t('llega', { a: dia(v.llega[0]), b: dia(v.llega[1]) })), h('span.gris', t('envioN', { v: dinero(v.envio) }))))]));
     botones.forEach((b, k) => b.setAttribute('aria-pressed', String(p.variantes[k] === v)));
   }
   poner();
@@ -60,13 +58,13 @@ export async function producto(id) {
   const plegable = (titulo, ...hijos) => h('details.tarjeta', h('summary', h('h3', titulo), icono('abajo')), ...hijos);
   const n = E.tienda.pais.devolucion;
   return [cat && migas([cat.nombre, '/c/' + cat.id], ...(sub ? [[sub.nombre, `/c/${cat.id}/${sub.id}`]] : []), [p.nombre]),
-    h('article.prod',
-      h('div.galeria', carril, h('div.minis', minis), corazon, h('span.lupa', icono('ampliar', 20), h('span', t('ampliar')))),
+    h('article.prod', { 'data-tema': p.cat },
+      h('div.galeria', formas(p.cat), carril, h('div.minis', minis), corazon(p), h('span.lupa', icono('ampliar', 20), h('span', t('ampliar')))),
       h('div.info',
         h('div.grupo', h('h1', p.nombre), p.nota ? estrellas(p.nota) : h('span.etiqueta.bien', t('nuevoP')), precio, oferta, h('p.gris', t('incluye'))),
         llega,
         h('div.grupo', h('h3', p.eje), h('div.opciones', { role: 'group', 'aria-label': p.eje }, botones)),
-        h('div.accion', h('span.cifra.sola', cifra), agregar),
+        h('div.accion', h('span.cifra.sola', cifra), boton),
         h('section.grupo', h('h2', t('detalles')), h('p', p.texto)),
         h('section.grupo', h('h2', t('medidas')), h('p', p.medidas)),
         h('section.grupo', h('h2', t('devolucionP')), h('ul.datos', h('li', icono('volver'), h('div', h('span', t('devolN', { n }) + ' '), a('a.enlace', '/legal/devoluciones', t('politicaDev')))))),

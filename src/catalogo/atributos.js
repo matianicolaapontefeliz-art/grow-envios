@@ -32,6 +32,8 @@ export function atributosDe(x, variantes) {
   r.talla = x.eje === 'Talla' ? variantes.map(v => v.nombre).filter(n => TALLA.test(n)) : [];
   return r;
 }
+// Los colores que nombra una opción: «Negro», «Plateado con gris»
+export const tonosDe = nombre => [...new Set(palabras(nombre).map(p => FORMAS.color.get(p)).filter(Boolean))];
 export const nombreValor = (k, v, i) => ATRIBUTOS[k]?.[v]?.[i] || v;
 const LETRAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 export const ordenTallas = (a, b) => { const x = LETRAS.indexOf(a), y = LETRAS.indexOf(b); return x < 0 && y < 0 ? a - b : x < 0 ? 1 : y < 0 ? -1 : x - y; };

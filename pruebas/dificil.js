@@ -28,7 +28,7 @@ const teclado = parte('teclado', async p => {
   const ir = async (sel, tope = 90) => { for (let i = 0; i < tope; i++) { await p.keyboard.press('Tab'); if (await p.evaluate(s => document.activeElement?.matches(s), sel)) return i + 1; } throw new Error('Con Tab no se llega a ' + sel); };
   await ir('.busca input', 12); await p.keyboard.type('sarten'); await p.locator('.sugerencia', { hasText: 'Sartén' }).first().waitFor(); await p.keyboard.press('ArrowDown');
   caso('teclado: la flecha baja a las sugerencias', await p.evaluate(() => document.activeElement.matches('.sugerencia'))); await p.keyboard.press('Escape'); await p.keyboard.press('Enter'); await listo(p);
-  await ir('.rejilla .ficha'); await p.keyboard.press('Enter'); await listo(p); await ir('.accion .btn');
+  await ir('.rejilla .ficha-ir'); await p.keyboard.press('Enter'); await listo(p); await ir('.accion .btn');
   caso('teclado: se ve dónde está el foco', await p.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none')); await p.keyboard.press('Enter');
   await ir('a[href="/carrito"]'); await p.keyboard.press('Enter'); await listo(p); await ir('.lado .btn.principal'); await p.keyboard.press('Enter'); await p.locator('#envio').waitFor();
   await llenar(p, 1); await p.locator('#envio [name=provincia]').focus(); await ir('button[form=envio]'); await p.keyboard.press('Enter'); await p.waitForURL('**paso=entrega'); await listo(p);
@@ -56,7 +56,7 @@ const lento = parte('lento', async (p, ctx) => {
   const t = Date.now(); await p.goto(url, { waitUntil: 'commit' }); await p.locator('.ficha .precio-ficha').first().waitFor(); const seg = (Date.now() - t) / 1000; caso('lento: se ven productos y precios en menos de 8 s', seg < 8, seg.toFixed(1) + ' s');
   await p.goto(url + '/c/cocina', { waitUntil: 'commit' }); await p.locator('.esq,.ficha').first().waitFor(); await p.locator('.ficha').first().waitFor(); await p.getByRole('button', { name: /^Filtros/ }).click();
   await p.locator('[data-grupo=material] button').first().click(); await p.locator('[data-grupo=material] button').nth(1).click(); await p.locator('.chip').nth(1).waitFor(); await p.waitForTimeout(1500);
-  const n = parseInt(await p.locator('.titulo-lista .gris').innerText(), 10), q = Object.fromEntries(new URL(p.url()).searchParams); caso('lento: dos filtros seguidos muestran lo correcto', n === app.estante.consultar(app.paises.leer('DO'), { cat: 'cocina', ...q }).total, `${n}`);
+  const n = parseInt(await p.locator('.cuantos').innerText(), 10), q = Object.fromEntries(new URL(p.url()).searchParams); caso('lento: dos filtros seguidos muestran lo correcto', n === app.estante.consultar(app.paises.leer('DO'), { cat: 'cocina', ...q }).total, `${n}`);
 });
 
 /* Panel: atención, búsqueda rápida y cambios en grupo */

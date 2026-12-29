@@ -1,6 +1,6 @@
 {
   "id": "/", "name": "GROW Envíos", "short_name": "GROW Envíos",
-  "description": "Compra fácil. Te llega a casa.",
+  "description": "Se te antoja, te llega.",
   "start_url": "/", "scope": "/", "display": "standalone", "lang": "es",
   "background_color": "#FFFFFF", "theme_color": "#FFFFFF",
   "icons": [

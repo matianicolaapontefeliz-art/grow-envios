@@ -1,5 +1,5 @@
 // Permite instalar GROW Envíos y abrirla sin señal. Nunca guarda datos de cuentas ni pedidos.
-const CAJA = 'grow-envios-v7', FOTOS = 'grow-envios-fotos-v7', MAX_FOTOS = 200, BASE = ['/', '/app.js', '/comun.js', '/textos.js', '/legales.js', '/base.js', '/inicio.js', '/buscador.js', '/catalogo.js', '/producto.js', '/direccion.js', '/compra.js', '/cuenta.js', '/pedidos.js', '/estilos.css', '/tienda.css', '/logo.svg', '/iconos/icono-192.png', '/fuentes/figtree.woff2'];
+const CAJA = 'grow-envios-v8', FOTOS = 'grow-envios-fotos-v8', MAX_FOTOS = 200, BASE = ['/', '/app.js', '/comun.js', '/textos.js', '/legales.js', '/base.js', '/formas.js', '/vista.js', '/inicio.js', '/buscador.js', '/catalogo.js', '/producto.js', '/direccion.js', '/compra.js', '/cuenta.js', '/pedidos.js', '/estilos.css', '/tienda.css', '/mercado.css', '/iconos/flecha.svg', '/logo.svg', '/iconos/icono-192.png', '/fuentes/figtree.woff2', '/fuentes/sansita.woff2'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CAJA).then(c => c.addAll(BASE))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CAJA && k !== FOTOS).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

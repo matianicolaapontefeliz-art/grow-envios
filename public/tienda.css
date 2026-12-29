@@ -1,6 +1,5 @@
 /* La tienda: buscador, portada, tarjetas, filtros, producto y seguimiento. Usa las variables de estilos.css */
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
 /* ───── Barra y buscador ───── */
 .campana{display:grid;place-items:center;width:3rem;height:3rem;flex:none;border-radius:var(--r);position:relative}
 .campana:hover{background:var(--g1)}
@@ -22,7 +21,6 @@
   .barra.con-busca{flex-wrap:wrap;top:calc(-3.75rem - env(safe-area-inset-top));row-gap:var(--e1)}
   .barra.con-busca .busca{order:9;flex:1 0 100%}
 }
-
 /* ───── Ruta visible y categorías ───── */
 .migas{min-width:0;margin-bottom:calc(var(--e1) * -1)}
 .migas ol{list-style:none;display:flex;flex-wrap:wrap;align-items:center;font-size:var(--t4);color:var(--g3)}
@@ -40,43 +38,14 @@
 a.opcion{display:inline-flex;align-items:center;justify-content:center}
 a.opcion:hover{border-color:var(--negro)}
 a.opcion[aria-current]{border-color:var(--negro);background:var(--negro);color:var(--blanco)}
-.subs.en-fila{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--e2) * -1);padding:0.25rem var(--e2)}
-.subs.en-fila::-webkit-scrollbar{display:none}
-.subs.en-fila .opcion{flex:none}
-
 /* ───── Portada ───── */
 .lema{display:flex;flex-direction:column;gap:0.25rem}
 .lema h1{font-size:var(--t2)}
-.anuncios{position:relative;min-width:0;margin-inline:calc(var(--lados) * -1)} /* de borde a borde de la pantalla */
+ /* de borde a borde de la pantalla */
 .carril{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .carril::-webkit-scrollbar{display:none}
-.anuncio{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) 48%;align-items:stretch;height:12.5rem;overflow:hidden}
-.anuncio.oscuro{background:var(--negro);color:var(--blanco)}
-.anuncio.verde{background:var(--verde-hondo);color:var(--blanco)}
-.anuncio.claro{background:var(--suave)}
-.anuncio.gris-anuncio{background:var(--g1)}
-.anuncio-texto{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--e1);min-width:0;padding:var(--e2)}
-.anuncio-texto>strong{font-size:1.5rem;line-height:1.1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
-.anuncio-sub{font-size:var(--t4);font-weight:600;text-wrap:balance}
-.anuncio.oscuro .anuncio-sub{color:var(--amarillo)}
-.anuncio-boton{display:inline-flex;align-items:center;min-height:2.75rem;padding-inline:var(--e3);border-radius:var(--r);background:var(--blanco);color:var(--negro);font-weight:700;font-size:var(--t4)}
-.anuncio.claro .anuncio-boton,.anuncio.gris-anuncio .anuncio-boton{background:var(--negro);color:var(--blanco)}
-.anuncio-foto{position:relative;overflow:hidden;min-width:0}
-.anuncio-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .puntos{display:flex;justify-content:center}
-.punto-anuncio{width:2.75rem;height:2.75rem;border:0;background:none;display:grid;place-items:center;cursor:pointer}
-.punto-anuncio i{width:0.5rem;height:0.5rem;border-radius:0.5rem;background:var(--g2);transition:width var(--medio) var(--curva),background-color var(--medio)}
-.punto-anuncio[aria-current] i{width:1.5rem;background:var(--verde)}
 .btn.flecha{display:none}
-
-.categorias{display:flex;gap:var(--e1);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--e2) * -1);padding:0.25rem var(--e2);scroll-padding-inline:var(--e2);scrollbar-width:none}
-.categorias::-webkit-scrollbar{display:none}
-.categoria{flex:none;width:5.5rem;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:var(--e1);font-size:var(--t5);font-weight:600;line-height:1.3;text-align:center}
-.categoria .marco-foto{width:5rem;height:5rem;border-radius:50%;background:var(--blanco);border:2px solid var(--g2);display:grid;place-items:center;overflow:hidden;transition:border-color var(--rapido),transform var(--rapido) var(--curva)}
-.categoria img{width:100%;height:100%;object-fit:cover;transform:scale(.86)}
-.categoria:hover .marco-foto{border-color:var(--verde)}
-.categoria:active .marco-foto{transform:scale(.95)}
-
 .seccion{display:flex;flex-direction:column;gap:var(--e2);min-width:0}
 .titulo-lista{display:flex;justify-content:space-between;align-items:center;gap:var(--e2)}
 .titulo-lista h1{font-size:var(--t2)}
@@ -84,7 +53,6 @@ a.opcion[aria-current]{border-color:var(--negro);background:var(--negro);color:v
 .tira{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:44%;gap:var(--e2);overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--e2) * -1);padding:0.25rem var(--e2);scroll-padding-inline:var(--e2);scrollbar-width:none}
 .tira::-webkit-scrollbar{display:none}
 .tira .ficha{scroll-snap-align:start}
-
 /* ───── Tarjetas ───── */
 .rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e3) var(--e2)}
 .mas-abajo{height:1px}
@@ -110,14 +78,12 @@ img.llegando{opacity:0}
 .envio-ficha,.quedan{font-size:var(--t5);color:var(--g3);font-weight:500;line-height:1.35}
 .quedan{color:var(--negro);font-weight:700}
 .cuenta{display:flex;align-items:center;gap:0.25rem;font-size:var(--t5);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.35}
-
 /* ───── Lista y filtros ───── */
 .herramientas-lista{display:flex;gap:var(--e1)}
 .herramientas-lista .btn{flex:none;padding-inline:var(--e2);font-size:var(--t4)}
 .herramientas-lista select{flex:1;min-width:0;font-size:var(--t4);font-weight:600;padding-inline:var(--e1)}
 .panel-filtros{border:1px solid var(--g2);border-radius:var(--r);padding:var(--e2)}
 .grupos-filtro{display:flex;flex-direction:column;gap:var(--e2)}
-
 .grupo{display:flex;flex-direction:column;gap:var(--e1);min-width:0}
 .opcion small{font-weight:500;opacity:.8}
 .chip{display:inline-flex;align-items:center;gap:var(--e1);background:var(--suave);border-color:var(--suave)}
@@ -126,7 +92,6 @@ img.llegando{opacity:0}
 .vacio.corto{padding-block:var(--e3)}
 .sugerencia span{flex:1;min-width:0}
 .sugerencia small{font-size:var(--t5);font-weight:700;font-variant-numeric:tabular-nums}
-
 /* ───── Producto ───── */
 .estrellas{display:inline-flex;align-items:center;flex-wrap:wrap;gap:0.25rem;font-size:var(--t5);font-weight:700}
 .estrellas svg{fill:var(--negro)}
@@ -145,7 +110,6 @@ img.llegando{opacity:0}
 .comparacion .mejor{font-weight:800;color:var(--verde-hondo)}
 .comparacion .btn{padding-inline:var(--e1);font-size:var(--t4)}
 .comparacion.c2{max-width:45rem}
-
 /* ───── Pago, cuenta y direcciones ───── */
 .btn.enlace-btn{align-self:flex-start;min-height:2.75rem;padding-inline:0;font-size:var(--t4);font-weight:600;text-decoration:underline;text-underline-offset:0.25rem}
 .btn.enlace-btn:hover{background:none}
@@ -166,7 +130,6 @@ address{font-style:normal;display:flex;flex-direction:column;font-size:var(--t4)
 .nota-menu{display:flex;gap:var(--e2);padding:var(--e2);font-size:var(--t4);color:var(--g3)}
 .esq.limite{max-height:42vh;width:100%}
 .linea+section{margin-top:var(--e2)}
-
 /* ───── Galería ───── */
 .prod{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e3)}
 .prod .galeria{position:relative;min-width:0;margin:calc(var(--e2) * -1) calc(var(--e2) * -1) 0;display:flex;flex-direction:column;gap:var(--e1)}
@@ -198,7 +161,6 @@ address{font-style:normal;display:flex;flex-direction:column;font-size:var(--t4)
 .oferta-info .cuenta{font-size:var(--t4)}
 .desglose .fila.ahorro{font-weight:700;color:var(--verde-hondo)}
 .linea .rebaja{margin-top:0.25rem}
-
 /* ───── Pedidos y seguimiento ───── */
 .pestanas.cinco{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0.25rem}
 .pestanas.cinco button{grid-column:span 2;display:flex;align-items:center;justify-content:center;gap:0.25rem;padding-inline:0.25rem}
@@ -232,14 +194,10 @@ code{font:700 var(--t3) ui-monospace,SFMono-Regular,Consolas,monospace;overflow-
 .respuesta{background:var(--suave);border-radius:var(--r);padding:var(--e1) var(--e2)}
 .aviso{gap:var(--e1);font-size:var(--t4)}
 .aviso.nuevo{border-color:var(--verde);background:var(--suave)}
-
 main>div:empty{display:none}
-
 /* ───── Panel ───── */
-.fila>.resumen-pedido:last-child,.fila.arriba>:first-child{text-align:left;flex:1;min-width:0}
+.fila.arriba>:first-child{text-align:left;flex:1;min-width:0}
 details[open]>summary small.mal-texto{display:none}
-.resumen-pedido small.mal-texto{color:var(--rojo)}
-.claves:has(>:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.claves:has(>:nth-child(2):last-child)>:first-child{grid-column:auto}
 .panel-marca{align-items:center}
 .busca-panel{position:relative}
 .busca-panel .sugerencias{position:static;box-shadow:none;margin-top:var(--e1)}
@@ -247,28 +205,13 @@ details[open]>summary small.mal-texto{display:none}
 .pendiente{display:flex;align-items:center;gap:var(--e2);min-height:3.5rem;width:100%;padding:var(--e1) var(--e2);border:2px solid var(--g2);border-radius:var(--r);background:var(--blanco);font:600 var(--t4)/1.35 Figtree,system-ui,sans-serif;color:var(--negro);text-align:left;cursor:pointer}
 .pendiente span{flex:1;min-width:0}
 .pendiente:hover{border-color:var(--negro)}
-.pendiente.urge{background:var(--rojo-suave);border-color:var(--rojo-suave);color:var(--rojo)}
-.fila-producto{display:grid;grid-template-columns:2.75rem minmax(0,1fr);gap:var(--e1);align-items:start}
-.marca-caja{display:grid;place-items:center;width:2.75rem;min-height:4.5rem;cursor:pointer}
-.marca-caja input,.casilla input[type=checkbox]{width:1.5rem;height:1.5rem;min-height:0;accent-color:var(--verde-hondo)}
-.en-grupo{position:sticky;bottom:var(--e1);z-index:3;background:var(--blanco);border:2px solid var(--negro);border-radius:var(--r);padding:var(--e2);display:flex;flex-direction:column;gap:var(--e2);box-shadow:var(--sombra)}
-.filtros-panel{display:grid;gap:var(--e1);grid-template-columns:repeat(auto-fit,minmax(9.375rem,1fr))}
-.opciones-producto{display:flex;flex-direction:column;border:1px solid var(--g2);border-radius:var(--r);overflow:hidden}
-.opciones-producto button{display:flex;align-items:center;gap:var(--e2);min-height:3.5rem;padding:var(--e1);border:0;background:var(--blanco);font:600 var(--t4) Figtree,system-ui,sans-serif;text-align:left;cursor:pointer;color:var(--negro)}
-.opciones-producto button:hover,.opciones-producto button[aria-pressed=true]{background:var(--suave)}
-.opciones-producto button+button{border-top:1px solid var(--g2)}
+.casilla input[type=checkbox]{width:1.5rem;height:1.5rem;min-height:0;accent-color:var(--verde-hondo)}
 .casilla{display:flex;gap:var(--e2);align-items:center;min-height:3rem;font-weight:700}
 .casilla input[type=checkbox]{width:1.5rem;height:1.5rem;min-height:0;flex:none}
-.paginas{display:flex;justify-content:space-between;align-items:center;gap:var(--e2)}
-
 /* ───── Tableta y laptop ───── */
 @media(min-width:600px){
   .rejilla{grid-template-columns:repeat(3,minmax(0,1fr))}
   .tira{grid-auto-columns:calc((100% - 2 * var(--e2)) / 3.3)}
-  .anuncio{height:clamp(16rem,27vw,64vh);grid-template-columns:minmax(0,1fr) 62%}
-  .anuncio-texto{padding:var(--e3) var(--e3) var(--e3) var(--lados);gap:var(--e2)}
-  .anuncio-texto>strong{font-size:var(--t1)}
-  .anuncio-sub{font-size:var(--t3)}
   .pestanas.cinco{grid-template-columns:repeat(5,minmax(0,1fr))}
   .pestanas.cinco button,.pestanas.cinco button:nth-child(n+4){grid-column:auto}
 }
@@ -279,15 +222,7 @@ details[open]>summary small.mal-texto{display:none}
   .barra .arriba-nav{order:9;flex:1 0 100%;margin-right:0}
   .todas-categorias{grid-template-columns:1fr 1fr}
   .comparacion{font-size:var(--t3)}
-  .anuncio{grid-template-columns:minmax(0,1fr) 66%}
-  .anuncio-texto{padding-left:max(5rem,var(--lados))}
-  .anuncio-texto>strong{font-size:2.75rem}
-  .anuncio-sub{font-size:var(--t2)}
-  .anuncio-boton{min-height:3rem;font-size:var(--t3)}
   .btn.flecha{display:inline-flex;position:absolute;top:calc(50% - 2.5rem);z-index:2;box-shadow:var(--sombra)}
-  .flecha.izq{left:var(--e2)}.flecha.der{right:var(--e2)}
-  .categorias{margin-inline:0;padding-inline:0;justify-content:space-between}
-  .categoria{width:7rem;font-size:var(--t4)}.categoria .marco-foto{width:6rem;height:6rem}
   .tira{margin-inline:0;padding-inline:0;grid-auto-columns:calc((100% - (var(--columnas) - 1) * var(--e3)) / var(--columnas));gap:var(--e3)}
   /* la foto cabe entera en la pantalla y el texto no se estira */
   .prod{grid-template-columns:minmax(0,min(48vw,calc(100vh - 20rem))) minmax(0,44rem);justify-content:center;gap:var(--e5);align-items:start}

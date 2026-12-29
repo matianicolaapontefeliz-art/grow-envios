@@ -42,6 +42,8 @@ const TRAZOS = {
   mensaje: 'M4 5h16v11H10l-4 4v-4H4z',
   lugar: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
   izquierda: 'M15 6l-6 6 6 6',
+  flecha: 'M5 19 18.500 5.500M8.500 5.500h10v10',
+  ojo: 'M2.500 12C5 7.500 8.500 5.500 12 5.500s7 2 9.500 6.500c-2.500 4.500-6 6.500-9.500 6.500S5 16.500 2.500 12zM12 14.800a2.800 2.800 0 1 0 0-5.600 2.800 2.800 0 0 0 0 5.600z',
   ampliar: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 20 20M10.5 8v5M8 10.5h5',
 };
 export function icono(nombre, tam = 24) {
@@ -62,8 +64,8 @@ const soltar = () => { const c = cola || []; cola = null; c.forEach(f => f()); }
 export function urgente(img) { faltan++; const fin = () => { if (!--faltan) soltar(); }; img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); return img; }
 if (globalThis.addEventListener) { for (const e of ['scroll', 'pointerdown', 'keydown']) addEventListener(e, soltar, { once: true, passive: true, capture: true }); setTimeout(soltar, 3500); }
 
-export function imagen(ruta, { vista, sizes, tope, circulo, ...extra } = {}) {
-  const mayor = sizes && vista ? vista[0] : 400, medidas = circulo ? [240, 400] : [...new Set([...MEDIDAS.filter(m => m <= mayor), mayor])];
+export function imagen(ruta, { vista, sizes, tope, circulo, solo, ...extra } = {}) {
+  const mayor = sizes && vista ? vista[0] : 400, medidas = solo || (circulo ? [240, 400] : [...new Set([...MEDIDAS.filter(m => m <= mayor), mayor])]);
   const lista = tipo => medidas.map(m => `${ruta}-${m}.${tipo} ${m}w`).join(', ');
   const img = h('img', { alt: '', width: 400, height: 400, decoding: 'async', ...extra });
   if (tope) img.style.maxWidth = img.style.maxHeight = mayor / (devicePixelRatio || 1) + 'px';
@@ -78,6 +80,8 @@ export function imagen(ruta, { vista, sizes, tope, circulo, ...extra } = {}) {
   else if (cola) { cola.push(pedir); setTimeout(() => { if (!faltan) soltar(); }); } else pedir();
   return caja;
 }
+// Producto recortado, con transparencia: para ponerlo sobre un color. Solo existe si el producto trae «recorte».
+export const recorte = (ruta, extra = {}) => imagen(ruta.replace('/fotos/', '/fotos/recorte/'), { solo: [400, 800], ...extra });
 function previa(texto) {
   const c = h('canvas.previa', { width: 6, height: 6, 'aria-hidden': 'true' }), x = c.getContext('2d'), d = x.createImageData(6, 6);
   let k = 0; for (const par of atob(texto)) for (const v of [par.charCodeAt(0) >> 4, par.charCodeAt(0) & 15]) { d.data[k++] = v * 17; if (k % 4 === 3) d.data[k++] = 255; }
@@ -95,13 +99,13 @@ export async function api(ruta, cuerpo) {
   return d;
 }
 
-// Aviso breve abajo. "enlace" es opcional: un elemento para seguir (por ejemplo, Ver carrito)
+// Aviso breve abajo. "enlace" es opcional: un elemento para seguir (por ejemplo, Ver carrito). "antes": una foto o un dibujo
 let reloj;
-export function nota(texto, mal, enlace) {
+export function nota(texto, mal, enlace, antes, dura = 4000) {
   const n = document.getElementById('nota');
-  n.replaceChildren(h('span', texto), ...(enlace ? [enlace] : []));
+  n.replaceChildren(antes || h('span.sello-flecha', icono(mal ? 'alerta' : 'flecha', 20)), h('span', texto), ...(enlace ? [enlace] : []));
   n.className = 'ver' + (mal ? ' mal' : '');
-  clearTimeout(reloj); reloj = setTimeout(() => { n.className = ''; }, 4000);
+  clearTimeout(reloj); reloj = setTimeout(() => { n.className = ''; }, dura);
 }
 export const fecha = (t, idioma) => new Date(t).toLocaleDateString(idioma === 'en' ? 'en-US' : 'es-DO', { day: 'numeric', month: 'short' });
 export const fechaHora = (t, idioma) => new Date(t).toLocaleString(idioma === 'en' ? 'en-US' : 'es-DO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });

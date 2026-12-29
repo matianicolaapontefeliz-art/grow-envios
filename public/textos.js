@@ -1,6 +1,6 @@
 // [español, inglés]
 export const T = {
-  lema: ['Compra fácil. Te llega a casa.', 'Shop easy. It arrives at your door.'],
+  lema: ['Se te antoja, te llega.', 'You want it. It’s on its way.'],
   demo: ['Modo de prueba: no se cobra ni se envía nada.', 'Demo mode: nothing is charged or shipped.'],
   inicio: ['Inicio', 'Home'], buscar: ['Buscar', 'Search'], carrito: ['Carrito', 'Cart'], pedidos: ['Pedidos', 'Orders'], cuenta: ['Cuenta', 'Account'], menu: ['Menú', 'Menu'],
   enviarA: ['Enviar a', 'Ship to'], desde: ['desde', 'from'], volver: ['Volver', 'Back'], seguir: ['Ver productos', 'See products'], quitar: ['Quitar', 'Remove'], cerrar: ['Cerrar', 'Close'], ampliar: ['Ampliar', 'Zoom'],
@@ -42,6 +42,16 @@ export const T = {
   fCategoria: ['Categoría', 'Category'], fPrecio: ['Precio', 'Price'], fDescuento: ['Descuento', 'Discount'], fEnvio: ['Envío', 'Shipping'], todas: ['Todas', 'All'], 
   pMenos: ['Menos de {a}', 'Under {a}'], pEntre: ['{a} a {b}', '{a} to {b}'], pMas: ['Más de {a}', 'Over {a}'], enOferta: ['En oferta', 'On sale'], veintePct: ['20% o más', '20% or more'], rapido: ['Llega en 12 días o menos', 'Arrives in 12 days or less'],
   quitarFiltros: ['Quitar filtros', 'Clear filters'], sinResultados: ['No encontramos nada con eso', 'Nothing matches that'], sinResultadosAyuda: ['Prueba con otra palabra o quita algún filtro.', 'Try another word or remove a filter.'], sinOfertas: ['Ahora no hay ofertas', 'No deals right now'],
+
+  // El mercado: tarjetas, vista rápida, colecciones y carrito
+  llevasUno: ['Llevas 1 producto', '1 item in your cart'], llevas: ['Llevas {n} productos', '{n} items in your cart'], nColores: ['{n} colores', '{n} colors'], nOpciones: ['{n} opciones', '{n} options'], agregarCorto: ['Agregar', 'Add'], elegir: ['Elegir', 'Choose'],
+  hola: ['Hola, {n}', 'Hi, {n}'], sigueEn: ['Sigue el paseo por {c}', 'Keep strolling through {c}'], verOfertas: ['Ver las ofertas', 'See the deals'], lasCategorias: ['Escoge tu puesto', 'Pick your stall'], coleccionT: ['La casa, a tu manera', 'Home, your way'], coleccionF: ['Color para la sala, luz para leer y un rincón para ti.', 'Color for the living room, light to read by and a corner for you.'], verHogar: ['Ver Hogar', 'See Home'],
+  vistaRapida: ['Vista rápida', 'Quick view'], ahorras: ['Ahorras {a}', 'You save {a}'], llegaCorto: ['Llega {a} – {b}', 'Arrives {a} – {b}'], verDetalles: ['Ver todos los detalles', 'See all details'],
+  verN: ['Ver {n} productos', 'Show {n} items'], verUno: ['Ver 1 producto', 'Show 1 item'], masEn: ['Más en {c}', 'More in {c}'], enOfertaEn: ['En oferta', 'On sale'], baratoEn: ['Menos de {a}', 'Under {a}'], rapidoEn: ['Llega antes', 'Arrives sooner'], todoCat: ['Todo', 'All'],
+  fraseTodo: ['Date la vuelta: siempre aparece algo.', 'Take a stroll: something always turns up.'], fraseOfertas: ['Precios que bajaron de verdad.', 'Prices that really dropped.'], fraseNuevos: ['Recién llegado al mercado.', 'Fresh at the market.'], fraseCategorias: ['¿Por dónde empezamos?', 'Where do we start?'],
+  quitado: ['Quitado: {x}', 'Removed: {x}'], deshacer: ['Deshacer', 'Undo'], apartado: ['Guardado para después: {x}', 'Saved for later: {x}'], opcion: ['Opción', 'Option'], cUno: ['{a} c/u', '{a} each'],
+  ahorroTotal: ['Ahorras {a} en este pedido', 'You save {a} on this order'], ahorroJuntos: ['Eso incluye {a} por enviarlos juntos.', 'That includes {a} for shipping them together.'], queIncluye: ['Todo incluido en el total', 'Everything included in the total'],
+  vacioT: ['Tu carrito anda buscando qué cargar', 'Your cart is out looking for something'], vacioA: ['Está vacío, pero ya se puso los tenis. Dale algo para llevar.', 'It is empty, but its sneakers are on. Give it something to carry.'], paraEmpezar: ['Para empezar', 'To get started'], completa: ['Algo pequeño para completar', 'A little something to top it off'],
 
   // Producto y tarjetas
   agregar: ['Agregar al carrito', 'Add to cart'], agregado: ['Agregado al carrito', 'Added to cart'], agregadoB: ['Agregado', 'Added'], agotado: ['Agotado', 'Sold out'], favorito: ['Guardar', 'Save'], guardado: ['Guardado', 'Saved'], verCarrito: ['Ver carrito', 'View cart'],

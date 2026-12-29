@@ -23,6 +23,6 @@ export function crearAvisos({ cfg, b, cripto }) {
   return function avisar(pedido, tipo, { clave = tipo, monto, guia = '', motivo = '', fecha } = {}) {
     const i = pedido.idioma === 'en' ? 1 : 0, x = T[tipo], contacto = cripto.abrir(pedido.contacto);
     const cuerpo = x[2 + i].replace('{n}', '#' + pedido.numero).replace('{t}', dinero(monto ?? pedido.total, pedido.moneda, pedido.idioma)).replace('{g}', guia).replace('{m}', motivo).replace('{f}', fecha ? new Date(fecha).toLocaleDateString(i ? 'en-US' : 'es-DO', { day: 'numeric', month: 'long' }) : '');
-    b.hacer('INSERT OR IGNORE INTO avisos VALUES(?,?,?,?,?,?,?)', `${pedido.numero}:${clave}`, pedido.numero, cripto.cifrar(contacto?.correo || ''), tipo, `GROW Envíos · ${x[i]}`, `${cuerpo}\n\n— GROW Envíos · ${i ? 'Shop easy. It arrives at your door.' : 'Compra fácil. Te llega a casa.'}`, cfg.ahora());
+    b.hacer('INSERT OR IGNORE INTO avisos VALUES(?,?,?,?,?,?,?)', `${pedido.numero}:${clave}`, pedido.numero, cripto.cifrar(contacto?.correo || ''), tipo, `GROW Envíos · ${x[i]}`, `${cuerpo}\n\n— GROW Envíos · ${i ? 'You want it. It’s on its way.' : 'Se te antoja, te llega.'}`, cfg.ahora());
   };
 }

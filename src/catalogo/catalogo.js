@@ -55,6 +55,8 @@ export function crearCatalogo(b, prov, cfg) {
   });
   // De cada foto: su medida más grande y una vista previa diminuta para mostrar mientras llega (la prepara herramientas/fotos.py)
   const vistas = new Map(leer('fotos-listas.txt').map(([id, mayor, previa]) => ['/fotos/' + id, [+mayor, previa]]));
+  // Productos con recorte transparente (los prepara herramientas/recortes.py). Los demás se muestran enteros sobre blanco
+  const recortes = new Set(leer('recortes.txt').map(([id]) => '/fotos/' + id));
 
   let version = 1, memoria = null;
   const FICHA = 'SELECT p.*, p.cat tipo, c.cat, c.sub, COALESCE(d.creado,0) creado FROM productos p JOIN clasificacion c ON c.producto_id=p.id LEFT JOIN detalles d ON d.producto_id=p.id';
@@ -89,7 +91,7 @@ export function crearCatalogo(b, prov, cfg) {
       }
       return { bien, cambios: cambiados.size, cambiados: [...cambiados] };
     },
-    leerProductos, ordenar, vista: foto => vistas.get(foto),
+    leerProductos, ordenar, vista: foto => vistas.get(foto), recorte: foto => recortes.has(foto),
     // Nombres, textos y opciones de todos: para el buscador y los filtros
     todo: () => memoria ||= leerProductos(),
     version: () => version,
