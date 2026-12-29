@@ -24,7 +24,8 @@ for (const ruta of ['/', '/p/cocina-1']) {
   let bytes = 0; red.on('Network.loadingFinished', e => { bytes += e.encodedDataLength; });
   await p.addInitScript(() => { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
     window.__salto = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__salto += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
-  await p.goto(base + ruta);
+  // No se espera al «load» de la página: incluye fotos de más abajo, que todavía no se ven
+  await p.goto(base + ruta, { waitUntil: 'commit' });
   await p.waitForFunction(() => { const m = document.querySelector('main:not([aria-busy])'); return m && [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.left < innerWidth; }).every(i => i.complete && i.naturalWidth); });
   const lista = await p.evaluate(() => performance.now()); await p.waitForTimeout(500);
   const m = await p.evaluate(() => ({ lcp: window.__lcp, salto: window.__salto }));

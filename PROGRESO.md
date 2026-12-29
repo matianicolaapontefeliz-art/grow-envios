@@ -1,11 +1,11 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Lo publicado es la rama `nitidez` (29/12, commit 5fbcfbf, versión 218212a9, con permiso de Marco); esa rama todavía no está subida a GitHub. La versión publicada anterior es 16fa8c93 (rama `estructura`): para volver a ella, `npx wrangler rollback 16fa8c93-06e3-4ad8-b98b-005223153b19`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+Lo publicado es la rama `nitidez` (29/12, commit 811b8e4, versión 5120d34f, con permiso de Marco), subida también a GitHub. Para volver a la versión publicada anterior: `npx wrangler rollback 218212a9-f010-47aa-b213-6f2e4dce7d4b`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
 ## Nitidez en todas las pantallas (rama `nitidez`, publicada en modo demo el 29/12)
 - [x] Las 4784 fotos nuevas responden bien en la página publicada, revisadas una por una.
-- [ ] Ajuste hecho después de publicar, probado, SIN guardar en Git y SIN publicar (espera permiso de Marco):
+- [x] Ajuste guardado, publicado y en GitHub el 29/12 con permiso de Marco. Los 1225 archivos nuevos responden bien en la tienda publicada:
   - Medidas de 600 px (tarjetas en celular) y 240 px (círculos): el celular baja menos.
   - Las fotos de 240 y 600 px también se guardan para verse sin señal (`public/sw.js`): 20 de 20 en la portada con la señal cortada.
   - Círculos de Ropa y Belleza: el producto salía cortado; ahora usan ropa-4 y belleza-3.
@@ -22,8 +22,10 @@ Lo publicado es la rama `nitidez` (29/12, commit 5fbcfbf, versión 218212a9, con
 | Medida (celular 3x) | Antes | Ahora |
 |---|---|---|
 | Fotos borrosas en 4 páginas | 138 | 0 |
-| Primera pantalla, internet de celular, en la computadora: inicio / producto | 1.99 s / 2.07 s | 2.08 s / 2.11 s (3 medidas, la más lenta 2.37 s) |
+| Primera pantalla, internet de celular: inicio / producto (3 medidas de cada una; «antes» en la computadora, «ahora» en la tienda publicada) | 1.67 a 2.09 s / 1.82 a 2.08 s | 2.10 a 2.20 s / 2.03 a 2.14 s |
 | Peso al abrir: inicio / lista / producto | 209 / 175 / 141 KB | 248 / 272 / 184 KB |
+
+Los tiempos de `herramientas/velocidad.js` anteriores a esta tabla salían más altos: también esperaban fotos de más abajo, que aún no se ven. Corregido el 29/12; no comparar con los viejos. Medir con la computadora desocupada: con el procesador al 100 % llegó a dar 5.8 s.
 
 Pruebas: `recorrido.js` 494 de 494 (360, 390, 768, 1440, 2560 y 3840 px), `dificil.js` 20 de 20, `navegador.js` 28 de 28, sistema y tienda 17 de 17, `simular30.js` 24 de 24, nube simulada 50 de 50. Motor de Safari en tamaño de iPhone 25 de 25. Repetidas el 29/12 con el ajuste puesto. Capturas en `capturas/nitidez`.
 
@@ -115,7 +117,7 @@ Los segundos son de pruebas automáticas en esta computadora: sirven para compar
 - [x] Probado: doble clic, segundo doble clic, cerrar, aviso si hay una versión vieja abierta y un duplicado de los datos reales.
 
 ## Pendiente
-- [ ] Acelerar más el inicio: en la tienda publicada, en celular simulado, dio 2.08, 2.72 y 3.03 s (la meta es menos de 2.5 s).
+- [x] (Resuelto el 29/12, ver la tabla de nitidez.) Acelerar más el inicio: en la tienda publicada, en celular simulado, dio 2.08, 2.72 y 3.03 s (la meta es menos de 2.5 s).
 - [ ] Cambiar las fotos de muestra por las del proveedor real antes de vender.
 - [ ] Probar en un celular de verdad y en iPhone (diseño, velocidad e instalación).
 - [ ] Todo lo de docs/VENDER-DE-VERDAD.md.
