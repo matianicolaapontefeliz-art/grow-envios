@@ -62,7 +62,7 @@ export function inicio() {
     h('div.lema', h('h1', t('lema')), h('p.gris', t('precioFinal'))),
     carrusel(),
     h('nav.categorias', { 'aria-label': t('categorias') }, E.tienda.categorias.map((c, k) => a('a.categoria', '/c/' + c.id,
-      h('span.marco-foto', imagen(`/fotos/cat-${c.id}`, { width: 80, height: 80, loading: k < 5 ? 'eager' : 'lazy' })), h('span', c.nombre)))),
+      h('span.marco-foto', imagen(`/fotos/cat-${c.id}`, { circulo: true, sizes: '(min-width:600px) 12vw, 80px', width: 80, height: 80, loading: k < 5 ? 'eager' : 'lazy' })), h('span', c.nombre)))),
     seccion(t('ofertasHoy'), ofertas, '/buscar?oferta=1', true),
     seccion(t('menosDiez'), baratos, '/buscar?precio=0'),
     seccion(t('novedades'), nuevos, '/buscar?orden=nuevos'),

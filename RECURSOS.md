@@ -5,7 +5,7 @@
 - **Colección:** Amazon Berkeley Objects (ABO) — https://amazon-berkeley-objects.s3.amazonaws.com/index.html
 - **Licencia:** Creative Commons Atribución 4.0 (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/
 - **Crédito:** Amazon.com. La licencia permite usarlas, también para vender, **si se da este crédito** y se dice que se cambiaron. El crédito está en la app, en «Créditos de fotos».
-- **Cambios hechos:** recorte, fondo blanco, producto centrado y ocupando lo mismo, en 400, 800, 1200 y 2000 px (AVIF y WebP). **Ninguna se agranda:** si el original no llega a 2000 px, la más grande es la suya propia. Donde se indica, se borró una marca, se quitó el reflejo o se hizo un acercamiento de la foto principal.
+- **Cambios hechos:** recorte, fondo blanco, producto centrado y ocupando lo mismo, en 400, 600, 800, 1200 y 2000 px (AVIF y WebP). **Ninguna se agranda:** si el original no llega a 2000 px, la más grande es la suya propia. Donde se indica, se borró una marca, se quitó el reflejo o se hizo un acercamiento de la foto principal.
 - **Cómo rehacerlas:** `python herramientas/fotos.py` (lee `datos/fotos.json`; guarda los originales en `%LOCALAPPDATA%\GROW-Envios-fotos-originales`). La medida más grande de cada una queda en `datos/fotos-listas.txt`.
 - Las 10 imágenes de categoría (`public/fotos/cat-*`) salen de estas mismas fotos.
 

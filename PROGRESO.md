@@ -1,25 +1,31 @@
 # GROW Envíos: avance
 
 Última actualización: 29 de diciembre de 2026. **Modo demo (no cobra ni envía).**
-Lo publicado es la rama `estructura` (29/12, versión 16fa8c93, con permiso de Marco), subida también a GitHub. La versión publicada anterior es dbace416: para volver a ella, `npx wrangler rollback dbace416-37d4-4b66-92f9-c40e07290358`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
+Lo publicado es la rama `nitidez` (29/12, commit 5fbcfbf, versión 218212a9, con permiso de Marco); esa rama todavía no está subida a GitHub. La versión publicada anterior es 16fa8c93 (rama `estructura`): para volver a ella, `npx wrangler rollback 16fa8c93-06e3-4ad8-b98b-005223153b19`. Las mejoras de más abajo se publicaron antes (29/12, commit 4fd0b8b de la rama `mejoras`). La rama `mejoras` está subida a GitHub y es la principal del repositorio; `nube` queda con la versión anterior.
 
-## Nitidez en todas las pantallas (rama `nitidez`, SIN publicar y sin guardar en Git)
+## Nitidez en todas las pantallas (rama `nitidez`, publicada en modo demo el 29/12)
+- [x] Las 4784 fotos nuevas responden bien en la página publicada, revisadas una por una.
+- [ ] Ajuste hecho después de publicar, probado, SIN guardar en Git y SIN publicar (espera permiso de Marco):
+  - Medidas de 600 px (tarjetas en celular) y 240 px (círculos): el celular baja menos.
+  - Las fotos de 240 y 600 px también se guardan para verse sin señal (`public/sw.js`): 20 de 20 en la portada con la señal cortada.
+  - Círculos de Ropa y Belleza: el producto salía cortado; ahora usan ropa-4 y belleza-3.
+  - `pruebas/navegador.js` ya no da falsas alarmas en Safari. Para correrlo hace falta el motor webkit que pida la versión de playwright-core.
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de nitidez` (idéntica a lo publicado).
-- [x] 600 fotos de producto rehechas desde el original en 400, 800, 1200 y 2000 px (AVIF y WebP). Ninguna se agranda. 490 llegan a 2000 px y 32 quedan entre 1900 y 1999.
+- [x] 600 fotos de producto rehechas desde el original en 400, 600, 800, 1200 y 2000 px (AVIF y WebP). Ninguna se agranda. 490 llegan a 2000 px y 32 quedan entre 1900 y 1999.
 - [x] 4 anuncios nuevos con fotos CC0 de hasta 3840 px. Logo e iconos en SVG. Zoom en la página de producto.
 - [x] Columnas: 2 en celular, 3 en tableta, 5 en laptop, 6 en 2K y 8 en 4K. Letra de 16 a 26 px según la pantalla. Líneas de 78 letras como mucho.
 - [x] Las fotos fuera de la primera pantalla esperan su turno; cada una reserva su espacio y muestra una vista previa suave.
 - [x] El texto de 6 productos cambió porque su foto es de un modelo parecido (tecnologia-19, mascotas-1, 4, 8 y 9, juguetes-20). La base se corrige sola una vez al abrir.
-- [ ] 78 fotos quedan por debajo de 1900 px: su original libre no da más. La lista sale al final de `python herramientas/fotos.py`.
+- [ ] 78 fotos quedan por debajo de 1900 px: su original libre no da más. La lista sale al final de `python herramientas/fotos.py`. Las 7 más chicas (menos de 800 px): deportes-4-3, juguetes-5-2, juguetes-5-3, mascotas-5-3, ropa-6-2, ropa-6-3 y belleza-16-3.
 - [ ] En los crayones (juguetes-19) y en letras muy pequeñas de otras fotos todavía se ve la marca. Se resuelve con las fotos del proveedor.
 
 | Medida (celular 3x) | Antes | Ahora |
 |---|---|---|
 | Fotos borrosas en 4 páginas | 138 | 0 |
-| Primera pantalla, internet de celular: inicio / producto | 1.99 s / 2.07 s | 2.21 s / 2.31 s |
-| Peso al abrir: inicio / lista / producto | 209 / 175 / 141 KB | 350 / 403 / 203 KB |
+| Primera pantalla, internet de celular, en la computadora: inicio / producto | 1.99 s / 2.07 s | 2.08 s / 2.11 s (3 medidas, la más lenta 2.37 s) |
+| Peso al abrir: inicio / lista / producto | 209 / 175 / 141 KB | 248 / 272 / 184 KB |
 
-Pruebas: `recorrido.js` 494 de 494 (360, 390, 768, 1440, 2560 y 3840 px), `dificil.js` 20 de 20, `navegador.js` 28 de 28, sistema y tienda 17 de 17, `simular30.js` 24 de 24, nube simulada 33 de 33. También motor de Safari (inicio, producto y zoom). Capturas en `capturas/nitidez`.
+Pruebas: `recorrido.js` 494 de 494 (360, 390, 768, 1440, 2560 y 3840 px), `dificil.js` 20 de 20, `navegador.js` 28 de 28, sistema y tienda 17 de 17, `simular30.js` 24 de 24, nube simulada 50 de 50. Motor de Safari en tamaño de iPhone 25 de 25. Repetidas el 29/12 con el ajuste puesto. Capturas en `capturas/nitidez`.
 
 ## Estructura nueva (rama `estructura`, publicada en modo demo)
 - [x] Copia de antes: `OneDrive\Documentos\Grow envios - copia antes de estructura` y `%LOCALAPPDATA%\GROW-Envios-copia-antes-de-estructura`.

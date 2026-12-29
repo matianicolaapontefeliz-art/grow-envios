@@ -23,8 +23,8 @@ SALIDA = os.path.join(ORIGINALES, 'listas')      # fuera de OneDrive, que frena 
 FINAL = os.path.join(RAIZ, 'public', 'fotos')
 BASE = 'https://amazon-berkeley-objects.s3.amazonaws.com/images/original/'
 PARTE = 0.86               # cuánto del cuadro ocupa el producto
-MEDIDAS = (400, 800, 1200, 2000)
-CALIDAD = {'avif': {400: 60, 800: 56, 1200: 54, 2000: 50}, 'webp': {400: 80, 800: 77, 1200: 75, 2000: 72}}
+MEDIDAS = (400, 600, 800, 1200, 2000)
+CALIDAD = {'avif': {400: 60, 600: 58, 800: 56, 1200: 54, 2000: 50}, 'webp': {400: 80, 600: 78, 800: 77, 1200: 75, 2000: 72}}
 VERSION = 6                # se sube al cambiar este programa, para rehacerlas todas
 
 

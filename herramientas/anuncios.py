@@ -13,8 +13,8 @@ ANUNCIOS = {
     'tecnologia': ('Lee_Campbell_2017-01-17_(Unsplash).jpg', (0.0, 0.085, 1.0), (0.09, 0.06, 0.53)),
 }
 RAZON = 2.45
-CATEGORIAS = {'ropa': 'ropa-1', 'calzado': 'calzado-1', 'hogar': 'hogar-2', 'cocina': 'cocina-2', 'tecnologia': 'tecnologia-1', 'mascotas': 'mascotas-1',
-              'deportes': 'deportes-1', 'juguetes': 'juguetes-1', 'belleza': 'belleza-1', 'herramientas': 'herramientas-4'}  # de qué producto es cada círculo
+CATEGORIAS = {'ropa': 'ropa-4', 'calzado': 'calzado-1', 'hogar': 'hogar-2', 'cocina': 'cocina-2', 'tecnologia': 'tecnologia-1', 'mascotas': 'mascotas-1',
+              'deportes': 'deportes-1', 'juguetes': 'juguetes-1', 'belleza': 'belleza-3', 'herramientas': 'herramientas-4'}  # de qué producto es cada círculo; que no toque el borde de la foto, o sale cortado
 
 
 def guardar(im, nombre, medidas, calidad):
@@ -59,6 +59,10 @@ def categorias():
         for tipo in ('avif', 'webp'):
             with open(os.path.join(SALIDA, f'{p}-400.{tipo}'), 'rb') as a, open(os.path.join(FINAL, f'cat-{c}-400.{tipo}'), 'wb') as b:
                 b.write(a.read())
+        with Image.open(os.path.join(SALIDA, f'{p}-800.webp')) as im:   # para los círculos del inicio en celular
+            chica = im.convert('RGB').resize((240, 240), Image.LANCZOS)
+        chica.save(os.path.join(FINAL, f'cat-{c}-240.avif'), quality=62, speed=6)
+        chica.save(os.path.join(FINAL, f'cat-{c}-240.webp'), quality=82, method=4)
 
 
 if __name__ == '__main__':

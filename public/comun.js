@@ -55,15 +55,15 @@ export function icono(nombre, tam = 24) {
    Cada foto está guardada en varias medidas, en AVIF y en WebP; el navegador baja solo la que su pantalla necesita.
    vista: [medida más grande, vista previa de 6×6 puntos]. Sin ella (miniaturas) se usa la de 400.
    tope: no mostrarla más grande que sus propios puntos, para que nunca se vea borrosa. */
-const MEDIDAS = [400, 800, 1200, 2000];
+const MEDIDAS = [400, 600, 800, 1200, 2000];
 // Al abrir la tienda, las fotos que todavía no se ven esperan a que lleguen las de la primera pantalla
 let cola = [], faltan = 0;
 const soltar = () => { const c = cola || []; cola = null; c.forEach(f => f()); };
 export function urgente(img) { faltan++; const fin = () => { if (!--faltan) soltar(); }; img.addEventListener('load', fin, { once: true }); img.addEventListener('error', fin, { once: true }); return img; }
 if (globalThis.addEventListener) { for (const e of ['scroll', 'pointerdown', 'keydown']) addEventListener(e, soltar, { once: true, passive: true, capture: true }); setTimeout(soltar, 3500); }
 
-export function imagen(ruta, { vista, sizes, tope, ...extra } = {}) {
-  const mayor = sizes && vista ? vista[0] : 400, medidas = [...new Set([...MEDIDAS.filter(m => m <= mayor), mayor])];
+export function imagen(ruta, { vista, sizes, tope, circulo, ...extra } = {}) {
+  const mayor = sizes && vista ? vista[0] : 400, medidas = circulo ? [240, 400] : [...new Set([...MEDIDAS.filter(m => m <= mayor), mayor])];
   const lista = tipo => medidas.map(m => `${ruta}-${m}.${tipo} ${m}w`).join(', ');
   const img = h('img', { alt: '', width: 400, height: 400, decoding: 'async', ...extra });
   if (tope) img.style.maxWidth = img.style.maxHeight = mayor / (devicePixelRatio || 1) + 'px';

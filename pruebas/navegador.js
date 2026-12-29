@@ -18,10 +18,11 @@ const url = `http://localhost:${app.srv.address().port}`, fotos = join(RAIZ, 'ca
 const nav = iphone ? await pw.webkit.launch() : await pw.chromium.launch({ channel: 'chrome' });
 const ctx = await nav.newContext(iphone ? pw.devices['iPhone 13'] : pw.devices['Pixel 7']);
 const p = await ctx.newPage(), errores = [], casos = [];
-p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/401|402|409|ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(m.text())) errores.push(m.text()); });
+p.on('pageerror', e => errores.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/401|402|409|ERR_INTERNET_DISCONNECTED|Failed to fetch/.test(m.text()) && !(iphone && /^Refused to apply a stylesheet/.test(m.text()))) errores.push(m.text()); });
+// En Safari, la propia captura de pantalla intenta poner un estilo y la tienda lo bloquea: no es un error de la tienda (Chrome sí lo vigila)
 const caso = (n, bien, d = '') => { casos.push(bien); console.log(`${bien ? 'BIEN ' : 'FALLA'}  ${n}${d ? '  [' + d + ']' : ''}`); };
 const foto = async (n, completa) => { await p.evaluate(() => document.fonts.ready); await p.waitForFunction(() => [...document.images].filter(i => { const r = i.getBoundingClientRect(); return r.width && r.top < innerHeight && r.left < innerWidth; }).every(i => i.complete)); const antes = p.viewportSize(); if (completa) { const alto = await p.evaluate(() => document.documentElement.scrollHeight); await p.setViewportSize({ width: antes.width, height: Math.max(antes.height, alto) }); } await p.waitForFunction(() => getComputedStyle(document.getElementById('nota')).visibility === 'hidden'); await p.screenshot({ path: join(fotos, `${iphone ? 'iphone-' : ''}${n}.png`) }); if (completa) await p.setViewportSize(antes); };
-const fotosBien = async n => caso(`${n}: las fotos no salen estiradas`, await p.evaluate(() => [...document.querySelectorAll('main img')].filter(i => i.naturalWidth && i.getBoundingClientRect().width).every(i => { const r = i.getBoundingClientRect(); return getComputedStyle(i).objectFit === 'contain' || Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) < 0.03; })));
+const fotosBien = async n => caso(`${n}: las fotos no salen estiradas`, await p.evaluate(() => [...document.querySelectorAll('main img')].filter(i => i.naturalWidth && i.getBoundingClientRect().width).every(i => { const r = i.getBoundingClientRect(); return ['contain', 'cover'].includes(getComputedStyle(i).objectFit) || Math.abs(r.width / r.height - i.naturalWidth / i.naturalHeight) < 0.03; })));
 const sinDesborde = async n => caso(`${n}: nada se sale de la pantalla`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
 try {
