@@ -36,7 +36,7 @@ function marco() {
       conBusca && cajaBusca,
       h('div.pais', icono('mundo', 20), h('select', { 'aria-label': t('enviarA'), onchange: async e => { const c = e.target; try { await cargarTienda(c.value); } catch (x) { c.value = E.tienda.pais.codigo; return nota(textoError(x), true); } ponerCarrito(E.carrito); pintar(); } }, E.tienda.paises.map(p => h('option', { value: p.codigo, selected: p.codigo === E.tienda.pais.codigo }, p.nombre)))),
       a('a.campana', '/avisos', icono('campana'), h('span.oculto', t('avisos')), nuevos > 0 && h('b.globo', String(nuevos))),
-      h('div.toldo', { 'aria-hidden': 'true' })),
+      ),
     principal || h('main'),
     h('nav.pie', { 'aria-label': t('menu') }, MENU.map(menu)));
   document.body.classList.toggle('con-accion', !!principal?.querySelector('.accion'));

@@ -51,11 +51,6 @@ main h2{font-size:1.75rem}
 /* ───── 2. Marco ───── */
 .prueba{background:var(--negro);color:var(--blanco);min-height:2.125rem;display:flex;align-items:center;justify-content:center}
 .barra{border-bottom:0}
-/* El toldo del puesto: cuelga del menú con el color de la sección */
-.toldo{--paso:1.5rem;position:absolute;left:0;right:0;top:100%;height:.875rem;pointer-events:none;
-  background:repeating-linear-gradient(90deg,var(--otro) 0 var(--paso),var(--c) var(--paso) calc(var(--paso)*2));
-  -webkit-mask:radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,#0000) 0 0/var(--paso) 100%;mask:radial-gradient(ellipse 50% 100% at 50% 0,#000 97%,#0000) 0 0/var(--paso) 100%}
-.toldo{--c:var(--verde);--otro:#CDEEDA}
 .buscador{border-radius:2rem;background:var(--blanco);border-color:var(--negro);color:var(--negro)}
 .pais,.campana{border-radius:var(--r)}
 .globo{background:var(--coral);color:var(--negro);border-radius:.625rem}
@@ -476,7 +471,6 @@ main:has(>.portada:first-child),main:has(>.frente:first-child){padding-top:0}
   main h2{font-size:2.5rem}
   .dos h2,.tarjeta h2{font-size:1.625rem}
   main{padding-top:calc(.875rem + var(--e4));gap:var(--e5)}
-  .toldo{--paso:2rem;height:1.125rem}
   .portada{min-height:23rem;padding-block:2.5rem var(--e4);grid-template-columns:minmax(0,1fr) 50%;margin-bottom:0}
   .portada h1,.portada.larga h1{font-size:clamp(5rem,9.5vw,10rem);line-height:.88}
   .portada.larga h1{font-size:clamp(4rem,7vw,7.5rem)}
