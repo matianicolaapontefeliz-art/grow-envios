@@ -172,6 +172,10 @@ address{font-style:normal;display:flex;flex-direction:column;font-size:var(--t4)
 .fecha-grande span{font-size:var(--t4);font-weight:600}
 .fecha-grande strong{font-size:var(--t1);font-weight:800;line-height:1.1;letter-spacing:-.02em}
 .fecha-grande.tarde{background:var(--rojo-suave);color:var(--rojo)}
+.ficha .nombre{min-height:2.7em}
+.ficha .precios{min-height:1.3em}
+.ficha:focus-within .foto{outline:2px solid var(--verde);outline-offset:2px}
+@media(hover:hover){.ficha:not(.destacada):hover .foto{box-shadow:var(--sombra)}}
 .tiempo span{display:block}
 .atraso{display:flex;gap:var(--e2);align-items:flex-start;background:var(--rojo-suave);border-radius:var(--r);padding:var(--e2);font-size:var(--t4)}
 .atraso>svg{color:var(--rojo)}
