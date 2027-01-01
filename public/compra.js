@@ -7,7 +7,7 @@ import { camposDireccion, dirigida } from '/direccion.js';
 
 export function desglose(q, rotulo = 'total') {
   const f = (k, v, clase = '') => h('div.fila' + clase, h('span', k), h('span', v));
-  return h('div.desglose', f(t('productos'), dinero(q.productos, q.moneda)), q.descuento > 0 && f(t('descuento'), '−' + dinero(q.descuento, q.moneda), '.ahorro'), f(t('envio'), dinero(q.envio, q.moneda)), q.aduana > 0 && f(t('aduana'), dinero(q.aduana, q.moneda)),
+  return h('div.desglose', f(t('productos'), dinero(q.productos + q.envio + (q.aduana || 0), q.moneda)), q.descuento > 0 && f(t('descuento'), '−' + dinero(q.descuento, q.moneda), '.ahorro'),
     q.impuesto > 0 && f(q.impuestoNombre || E.tienda.pais.impuesto, dinero(q.impuesto, q.moneda)), f(t('comision'), dinero(q.comision, q.moneda)),
     h('div.fila.total', h('span', t(rotulo)), h('span', dinero(q.total, q.moneda))));
 }
@@ -74,7 +74,7 @@ export async function verCarrito() {
 }
 // El recibo: cuándo llega, qué incluye y cuánto es, en papel de caja registradora
 export function recibo(q, ahorro) {
-  return h('div.recibo', { 'data-tema': 'mercado' }, formas('mercado'), h('div.papel',
+  return h('div.recibo', h('div.papel', h('h2.papel-titulo', t('resumenT')),
     h('div.papel-fecha', h('span.sello-flecha', icono('flecha', 24)), h('div', h('strong', t('llega', { a: dia(q.llega[0]), b: dia(q.llega[1]) })), q.paquetes.length > 1 && h('span.gris', t('paquetes', { n: q.paquetes.length })))),
     desglose(q), ahorro && h('p.papel-ahorro', h('strong', t('ahorroTotal', { a: plata(ahorro.todo, q.moneda) })), ahorro.juntos > 0 && h('span', t('ahorroJuntos', { a: plata(ahorro.juntos, q.moneda) })))));
 }
@@ -86,7 +86,7 @@ const borrador = () => { try { return JSON.parse(sessionStorage.getItem(BORRADOR
 const anotarBorrador = x => { try { sessionStorage.setItem(BORRADOR, JSON.stringify({ ...borrador(), ...x })); } catch { /* se sigue sin guardar */ } };
 const PASOS = ['direccion', 'entrega', 'confirmar'];
 const etapas = n => [h('p.gris.paso-n', t('pasoN', { n: n + 1 })), h('ol.etapas', ['pasoDir', 'pasoEntrega', 'pasoConfirmar'].map((k, j) => h('li', { 'data-estado': j < n ? 'hecha' : null, 'aria-current': j === n ? 'step' : null }, j < n ? a('a', '/pagar?paso=' + PASOS[j], t(k)) : t(k))))];
-const resumen = (q, ...mas) => h('div.columna.lado', h('div.recibo', { 'data-tema': 'mercado' }, formas('mercado'), h('div.papel', h('details', { open: matchMedia('(min-width:900px)').matches }, h('summary', h('span', t('verDetalle')), icono('abajo')), desglose(q)))), ...mas);
+const resumen = (q, ...mas) => h('div.columna.lado', h('div.recibo', h('div.papel', h('details', { open: matchMedia('(min-width:900px)').matches }, h('summary', h('span', t('verDetalle')), icono('abajo')), desglose(q)))), ...mas);
 
 export async function pagarPagina() {
   if (!E.carrito.length) return verCarrito();
